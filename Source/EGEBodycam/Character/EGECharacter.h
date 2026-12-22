@@ -3,13 +3,16 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Ballistics/EGEBulletTarget.h"
 #include "GameFramework/Character.h"
+#include "Health/EGEHealthTypes.h"
 #include "EGECharacter.generated.h"
 
 class UCameraComponent;
 class UEGEBodycamComponent;
 class UEGECameraMotionComponent;
 class UEGECharacterMovementComponent;
+class UEGEHealthComponent;
 class UEGEInteractionComponent;
 class UEGELeanComponent;
 class UEGEWeaponComponent;
@@ -23,9 +26,10 @@ struct FInputActionValue;
  *   Faz 2 - gövde kamerası: lens, pozlama, prosedürel sarsıntı; gövde mesh'i ayarlardan yüklenir.
  *   Faz 3 - ağırlıklı hareket, çömelme/yatma, kademeli eğilme, etkileşim ve tekme.
  *   Faz 4 - serbest nişan, silah, şarjör, fener ve lazer.
+ *   Faz 5 - bölgesel hasar, yelek, kanama, tedavi; mermi isabetini sağlık bileşenine iletir.
  */
 UCLASS()
-class EGEBODYCAM_API AEGECharacter : public ACharacter
+class EGEBODYCAM_API AEGECharacter : public ACharacter, public IEGEBulletTarget
 {
 	GENERATED_BODY()
 
@@ -40,6 +44,10 @@ public:
 	UEGELeanComponent* GetLean() const { return Lean; }
 	UEGEInteractionComponent* GetInteraction() const { return Interaction; }
 	UEGEWeaponComponent* GetWeapon() const { return Weapon; }
+	UEGEHealthComponent* GetHealth() const { return Health; }
+
+	// IEGEBulletTarget
+	virtual float ReceiveBulletHit(const FEGEBulletHit& BulletHit) override;
 
 	/** Karakterin hareket bileşeni, EGE türüyle. */
 	UEGECharacterMovementComponent* GetEGEMovement() const;
@@ -79,6 +87,11 @@ protected:
 	void HandleFireMode(const FInputActionValue& Value);
 	void HandleFlashlight(const FInputActionValue& Value);
 	void HandleLaser(const FInputActionValue& Value);
+	void HandleBandage(const FInputActionValue& Value);
+	void HandleTourniquet(const FInputActionValue& Value);
+
+	/** Bilinç kapandığında ya da ölümde: girdi kesilir, gövde yere yığılır; kamera kayda devam eder. */
+	void HandleVitalStateChanged(EEGEVitalState OldState, EEGEVitalState NewState);
 
 	void UpdateLeanInput();
 
@@ -106,7 +119,18 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Weapon")
 	TObjectPtr<UEGEWeaponComponent> Weapon;
 
+	/** Bölgesel hasar, yelek, kanama, tedavi. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Health")
+	TObjectPtr<UEGEHealthComponent> Health;
+
+	/** Yere yığılan gövdenin yana yatma yönü: -1 sol, +1 sağ. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "EGE|Health", meta = (ClampMin = "-1.0", ClampMax = "1.0"))
+	float CollapseLeanDirection = 1.0f;
+
 private:
+	/** Bilinç kapalı ya da ölü: girdiler yok sayılır. */
+	bool bCollapsed = false;
+
 	bool bLeanLeftHeld = false;
 	bool bLeanRightHeld = false;
 

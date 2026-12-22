@@ -31,6 +31,8 @@ namespace EGEInputActions
 	EGEBODYCAM_API extern const FName FireMode;
 	EGEBODYCAM_API extern const FName Flashlight;
 	EGEBODYCAM_API extern const FName Laser;
+	EGEBODYCAM_API extern const FName Bandage;
+	EGEBODYCAM_API extern const FName Tourniquet;
 }
 
 /**

@@ -115,7 +115,7 @@ float UEGECharacterMovementComponent::GetCameraHeightForStance(const EEGEStance 
 
 bool UEGECharacterMovementComponent::CanSprint() const
 {
-	if (Stance != EEGEStance::Standing || bExhausted || Stamina <= 0.0f || !IsMovingOnGround() || CharacterOwner == nullptr)
+	if (Stance != EEGEStance::Standing || bExhausted || bSprintBlocked || Stamina <= 0.0f || !IsMovingOnGround() || CharacterOwner == nullptr)
 	{
 		return false;
 	}
@@ -148,7 +148,7 @@ float UEGECharacterMovementComponent::GetMaxSpeed() const
 {
 	if (IsMovingOnGround())
 	{
-		return GetActiveGaitSettings().MaxSpeed * GetStanceSpeedScale();
+		return GetActiveGaitSettings().MaxSpeed * GetStanceSpeedScale() * InjurySpeedScale;
 	}
 	return Super::GetMaxSpeed();
 }
@@ -211,6 +211,16 @@ void UEGECharacterMovementComponent::RequestStance(const EEGEStance NewStance)
 	}
 
 	Stance = NewStance;
+}
+
+void UEGECharacterMovementComponent::SetInjurySpeedScale(const float Scale)
+{
+	InjurySpeedScale = FMath::Clamp(Scale, 0.0f, 1.0f);
+}
+
+void UEGECharacterMovementComponent::SetSprintBlocked(const bool bBlocked)
+{
+	bSprintBlocked = bBlocked;
 }
 
 void UEGECharacterMovementComponent::ConsumeStamina(const float Amount)

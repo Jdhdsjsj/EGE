@@ -98,6 +98,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
 	FKey LaserKey = EKeys::L;
 
+	/** Tek basış: en çok kanayan yarayı bandajla. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Medical")
+	FKey BandageKey = EKeys::H;
+
+	/** Tek basış: en çok kanayan uzva turnike tak. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Medical")
+	FKey TourniquetKey = EKeys::G;
+
 	/** Fare hassasiyeti çarpanı (X = yatay, Y = dikey). 1.0, Unreal şablonlarındaki varsayılan hızdır. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.05", ClampMax = "10.0"))
 	FVector2D LookSensitivity = FVector2D(1.0, 1.0);

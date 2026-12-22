@@ -6,6 +6,7 @@
 #include "Camera/EGEBodycamComponent.h"
 #include "Camera/EGEBodycamSettings.h"
 #include "Camera/EGECameraMotionComponent.h"
+#include "Health/EGEHealthComponent.h"
 #include "Input/EGEInputSubsystem.h"
 #include "Interaction/EGEInteractionComponent.h"
 #include "Movement/EGECharacterMovementComponent.h"
@@ -48,6 +49,8 @@ AEGECharacter::AEGECharacter(const FObjectInitializer& ObjectInitializer)
 	Weapon = CreateDefaultSubobject<UEGEWeaponComponent>(TEXT("Weapon"));
 	Weapon->SetupAttachment(BodycamCamera);
 
+	Health = CreateDefaultSubobject<UEGEHealthComponent>(TEXT("Health"));
+
 	// Gövde yalnızca yatay bakışı izler; dikey bakış kamerada kalır.
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = true;
@@ -65,6 +68,40 @@ void AEGECharacter::BeginPlay()
 	}
 
 	Super::BeginPlay();
+
+	Health->OnVitalStateChanged.AddUObject(this, &AEGECharacter::HandleVitalStateChanged);
+}
+
+float AEGECharacter::ReceiveBulletHit(const FEGEBulletHit& BulletHit)
+{
+	return Health->ApplyBulletHit(BulletHit);
+}
+
+void AEGECharacter::HandleVitalStateChanged(const EEGEVitalState OldState, const EEGEVitalState NewState)
+{
+	if (bCollapsed || (NewState != EEGEVitalState::Incapacitated && NewState != EEGEVitalState::Dead))
+	{
+		return;
+	}
+
+	// Gövde yere yığılır: yüzüstü duruş kamerayı zemine indirir, tam eğilme yana yatırır. Kayıt sürer.
+	bCollapsed = true;
+	if (UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		Movement->SetWantsSprint(false);
+		Movement->RequestStance(EEGEStance::Prone);
+	}
+	Lean->SetLeanInput(CollapseLeanDirection);
+	Weapon->SetTriggerHeld(false);
+	Weapon->SetAimHeld(false);
+
+	// Basılı kalan tuşların "bırakıldı" olayı artık gelmez; durumları yukarıda elle sıfırlandı.
+	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	{
+		DisableInput(PlayerController);
+	}
+
+	UE_LOG(LogEGE, Log, TEXT("[Health] Player collapsed (%s)."), NewState == EEGEVitalState::Dead ? TEXT("dead") : TEXT("incapacitated"));
 }
 
 UEGECharacterMovementComponent* AEGECharacter::GetEGEMovement() const
@@ -189,6 +226,10 @@ void AEGECharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::FireMode), ETriggerEvent::Started, this, &AEGECharacter::HandleFireMode);
 	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Flashlight), ETriggerEvent::Started, this, &AEGECharacter::HandleFlashlight);
 	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Laser), ETriggerEvent::Started, this, &AEGECharacter::HandleLaser);
+
+	// Tedavi.
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Bandage), ETriggerEvent::Started, this, &AEGECharacter::HandleBandage);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Tourniquet), ETriggerEvent::Started, this, &AEGECharacter::HandleTourniquet);
 }
 
 void AEGECharacter::HandleMove(const FInputActionValue& Value)
@@ -357,4 +398,14 @@ void AEGECharacter::HandleFlashlight(const FInputActionValue& Value)
 void AEGECharacter::HandleLaser(const FInputActionValue& Value)
 {
 	Weapon->ToggleLaser();
+}
+
+void AEGECharacter::HandleBandage(const FInputActionValue& Value)
+{
+	Health->StartTreatment(EEGETreatment::Bandage);
+}
+
+void AEGECharacter::HandleTourniquet(const FInputActionValue& Value)
+{
+	Health->StartTreatment(EEGETreatment::Tourniquet);
 }

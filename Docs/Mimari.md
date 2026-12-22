@@ -35,7 +35,7 @@ EGE/
 │     │                                       silah verisi (Data Asset), kovan
 │     ├─ Ballistics/                 [Faz 4] Mermi alt sistemi, yüzey tablosu, delme, sekme, hedef arayüzü
 │     ├─ Environment/                [Faz 4] Yüzey türü taşıyan yapı bloğu (gri kutu haritalar)
-│     ├─ Health/                     [Faz 5] Bölgesel hasar, yelek, kanama, bastırılma
+│     ├─ Health/                     [Faz 5] Sağlık bileşeni: bölgesel hasar, yelek, kanama, tedavi, baskılanma
 │     ├─ AI/                         [Faz 6] Denetleyici, algı, BT görevleri, EQS üreteçleri
 │     ├─ Audio/                      [Faz 6] Akustik bölgeler, mermi ıslığı, yüzey sesleri
 │     └─ Mission/                    [Faz 7] Görev akışı, elektrik panosu

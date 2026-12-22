@@ -123,6 +123,14 @@ public:
 	/** Geçerli duruş kayması; silah da gövdeyle birlikte kaysın diye aynı dönüşümü kullanır. */
 	FTransform GetPoseOffset() const { return FTransform(PoseRotation, PoseLocation); }
 
+	/**
+	 * Yaralanma, kan kaybı ve baskılanmanın görüntüye etkisi.
+	 * @param Tunnel       0-1: kenarların kararması (görüş daralması).
+	 * @param Desaturation 0-1: renklerin solması.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "EGE|Bodycam")
+	void SetImpairment(float Tunnel, float Desaturation);
+
 	/** Ayar yapıları çalışma anında değiştirildiyse kameraya ve lens materyaline yeniden uygular. */
 	UFUNCTION(BlueprintCallable, Category = "EGE|Bodycam")
 	void ApplySettings();
@@ -136,6 +144,18 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bodycam")
 	FEGEBodycamExposureSettings Exposure;
+
+	/** Görüş tamamen daraldığında lens vinyetine eklenen şiddet. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bodycam|Impairment", meta = (ClampMin = "0.0"))
+	float ImpairmentVignetteBoost = 1.6f;
+
+	/** Görüş tamamen daraldığında vinyet yayılımının çarpanı; küçük değer karanlığı merkeze yaklaştırır. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bodycam|Impairment", meta = (ClampMin = "0.05", ClampMax = "1.0"))
+	float ImpairmentFalloffScale = 0.4f;
+
+	/** Renkler tamamen solduğunda kalan doygunluk (0 = siyah beyaz). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bodycam|Impairment", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float ImpairmentMinSaturation = 0.2f;
 
 	/** Kapalıyken sarsıntı uygulanmaz (ekran görüntüsü ve hata ayıklama için). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Bodycam")
@@ -161,4 +181,7 @@ private:
 
 	FVector PoseLocation = FVector::ZeroVector;
 	FRotator PoseRotation = FRotator::ZeroRotator;
+
+	float ImpairmentTunnel = 0.0f;
+	float ImpairmentDesaturation = 0.0f;
 };

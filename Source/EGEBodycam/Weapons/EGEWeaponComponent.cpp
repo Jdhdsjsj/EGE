@@ -242,6 +242,16 @@ void UEGEWeaponComponent::SetAimHeld(const bool bHeld)
 	}
 }
 
+void UEGEWeaponComponent::SetSwayMultiplier(const float Multiplier)
+{
+	SwayMultiplier = FMath::Max(Multiplier, 0.0f);
+}
+
+void UEGEWeaponComponent::SetHandsBusy(const bool bBusy)
+{
+	bHandsBusy = bBusy;
+}
+
 void UEGEWeaponComponent::ToggleLowReady()
 {
 	bLowReadyRequested = !bLowReadyRequested;
@@ -363,6 +373,7 @@ bool UEGEWeaponComponent::CanFire() const
 {
 	const UEGEWeaponData& Data = GetData();
 	return Action == EEGEWeaponAction::None
+		&& !bHandsBusy
 		&& FireMode != EEGEFireMode::Safe
 		&& !IsSprinting()
 		&& RaiseAlpha >= Data.FireReadyAlpha
@@ -462,7 +473,7 @@ void UEGEWeaponComponent::UpdateReloadInput(const float DeltaTime)
 
 void UEGEWeaponComponent::StartAction(const EEGEWeaponAction NewAction)
 {
-	if (Action != EEGEWeaponAction::None || NewAction == EEGEWeaponAction::None)
+	if (Action != EEGEWeaponAction::None || NewAction == EEGEWeaponAction::None || bHandsBusy)
 	{
 		return;
 	}
@@ -564,7 +575,7 @@ void UEGEWeaponComponent::UpdateStance(const float DeltaTime)
 {
 	const UEGEWeaponData& Data = GetData();
 
-	if (IsSprinting() || (bLowReadyRequested && !bTriggerHeld && !bAimHeld))
+	if (IsSprinting() || bHandsBusy || (bLowReadyRequested && !bTriggerHeld && !bAimHeld))
 	{
 		Stance = EEGEWeaponStance::LowReady;
 	}
@@ -654,9 +665,9 @@ void UEGEWeaponComponent::UpdateTransform(const float DeltaTime)
 	IdleSwayTime += DeltaTime;
 	MoveSwayPhase = FMath::Fmod(MoveSwayPhase + DeltaTime * Data.MoveSwayFrequency * SpeedRatio * 2.0f * UE_PI, 2.0f * UE_PI);
 
-	const float IdleAmount = Data.IdleSwayDegrees * (1.0f + Exertion * Data.ExertionSwayScale) * Pose.SwayScale;
+	const float IdleAmount = Data.IdleSwayDegrees * (1.0f + Exertion * Data.ExertionSwayScale) * Pose.SwayScale * SwayMultiplier;
 	const float IdlePhase = IdleSwayTime * Data.IdleSwayFrequency * 2.0f * UE_PI;
-	const float MoveAmount = Data.MoveSwayDegrees * SpeedRatio * Pose.SwayScale;
+	const float MoveAmount = Data.MoveSwayDegrees * SpeedRatio * Pose.SwayScale * SwayMultiplier;
 
 	const float SwayPitch = IdleAmount * FMath::Sin(IdlePhase) + MoveAmount * FMath::Sin(MoveSwayPhase * MoveSwayPitchFrequencyRatio);
 	const float SwayYaw = IdleAmount * FMath::Sin(IdlePhase * IdleSwayYawFrequencyRatio) + MoveAmount * FMath::Sin(MoveSwayPhase);

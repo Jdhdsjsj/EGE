@@ -82,6 +82,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "EGE|Weapon")
 	void ToggleLaser();
 
+	/** Yaralanma, acı ve baskılanmanın nişana etkisi: salınım bu sayıyla çarpılır (1 = etkisiz). */
+	void SetSwayMultiplier(float Multiplier);
+
+	/** Eller başka işte (tedavi) ya da karakter işlevsiz: silah iner, ateş edilemez. */
+	void SetHandsBusy(bool bBusy);
+
 	// --- Durum ---
 
 	UFUNCTION(BlueprintPure, Category = "EGE|Weapon")
@@ -211,6 +217,9 @@ private:
 
 	/** Dönüş yayı: X = pitch, Y = yaw, Z = roll (derece). */
 	FEGEVectorSpring RotationSpring;
+
+	float SwayMultiplier = 1.0f;
+	bool bHandsBusy = false;
 
 	float IdleSwayTime = 0.0f;
 	float MoveSwayPhase = 0.0f;

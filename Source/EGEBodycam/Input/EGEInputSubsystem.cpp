@@ -29,6 +29,8 @@ namespace EGEInputActions
 	const FName FireMode(TEXT("IA_FireMode"));
 	const FName Flashlight(TEXT("IA_Flashlight"));
 	const FName Laser(TEXT("IA_Laser"));
+	const FName Bandage(TEXT("IA_Bandage"));
+	const FName Tourniquet(TEXT("IA_Tourniquet"));
 }
 
 namespace
@@ -122,6 +124,8 @@ void UEGEInputSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	AddKeyAction(EGEInputActions::FireMode, Settings->FireModeKey, /*bAxis*/ false);
 	AddKeyAction(EGEInputActions::Flashlight, Settings->FlashlightKey, /*bAxis*/ false);
 	AddKeyAction(EGEInputActions::Laser, Settings->LaserKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Bandage, Settings->BandageKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Tourniquet, Settings->TourniquetKey, /*bAxis*/ false);
 
 	UE_LOG(LogEGE, Log, TEXT("[Input] IMC_Default built in C++ (%d actions)."), Actions.Num() + 2);
 }

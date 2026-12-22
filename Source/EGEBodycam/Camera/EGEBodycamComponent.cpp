@@ -125,6 +125,37 @@ void UEGEBodycamComponent::SetPoseOffset(const FVector Location, const FRotator 
 	PoseRotation = Rotation;
 }
 
+void UEGEBodycamComponent::SetImpairment(const float Tunnel, const float Desaturation)
+{
+	const float NewTunnel = FMath::Clamp(Tunnel, 0.0f, 1.0f);
+	const float NewDesaturation = FMath::Clamp(Desaturation, 0.0f, 1.0f);
+	if (Camera == nullptr || (FMath::IsNearlyEqual(NewTunnel, ImpairmentTunnel) && FMath::IsNearlyEqual(NewDesaturation, ImpairmentDesaturation)))
+	{
+		return;
+	}
+
+	ImpairmentTunnel = NewTunnel;
+	ImpairmentDesaturation = NewDesaturation;
+
+	// Daralma lensin kendi vinyetini büyütür; lens materyali yoksa motorun vinyeti kullanılır.
+	const float Vignette = Lens.VignetteIntensity + ImpairmentTunnel * ImpairmentVignetteBoost;
+	FPostProcessSettings& PostProcess = Camera->PostProcessSettings;
+	if (LensMaterial != nullptr)
+	{
+		LensMaterial->SetScalarParameterValue(ParamVignetteIntensity, Vignette);
+		LensMaterial->SetScalarParameterValue(ParamVignetteFalloff, Lens.VignetteFalloff * FMath::Lerp(1.0f, ImpairmentFalloffScale, ImpairmentTunnel));
+	}
+	else
+	{
+		PostProcess.bOverride_VignetteIntensity = true;
+		PostProcess.VignetteIntensity = Vignette;
+	}
+
+	const float Saturation = FMath::Lerp(1.0f, ImpairmentMinSaturation, ImpairmentDesaturation);
+	PostProcess.bOverride_ColorSaturation = true;
+	PostProcess.ColorSaturation = FVector4(Saturation, Saturation, Saturation, 1.0);
+}
+
 void UEGEBodycamComponent::ApplySettings()
 {
 	if (Camera == nullptr)

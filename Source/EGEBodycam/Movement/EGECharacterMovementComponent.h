@@ -102,6 +102,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "EGE|Movement")
 	void ConsumeStamina(float Amount);
 
+	/** Yaralanmanın hıza etkisi (0-1). Sağlık bileşeni her karede günceller. */
+	void SetInjurySpeedScale(float Scale);
+
+	/** Koşmayı engeller (bacak yarası, tedavi). */
+	void SetSprintBlocked(bool bBlocked);
+
 	// --- Durum ---
 
 	UFUNCTION(BlueprintPure, Category = "EGE|Movement")
@@ -222,6 +228,8 @@ private:
 	bool bWantsSprint = false;
 	bool bWantsSlowWalk = false;
 	bool bExhausted = false;
+	bool bSprintBlocked = false;
+	float InjurySpeedScale = 1.0f;
 	float Stamina = 1.0f;
 	float TimeSinceSprint = 0.0f;
 	float CameraHeight = 0.0f;
