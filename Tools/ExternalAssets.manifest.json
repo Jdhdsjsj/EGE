@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"note": "Repoya girmeyen harici icerik paketlerinin kaydi. Projeye Fab/Launcher uzerinden her paket eklediginde 'packs' listesine bir satir ekle. Denetim: .\\Tools\\Check-ExternalAssets.ps1",
+	"example": {
+		"name": "Paketin Fab'daki tam adi",
+		"source": "https://www.fab.com/listings/<liste-kimligi>",
+		"license": "Fab Standard License | CC BY 4.0 | CC0",
+		"path": "Content/Fab/Megascans",
+		"qualityTier": "Medium",
+		"addedInPhase": 1,
+		"usedFor": "Depo zemin ve duvar yuzeyleri"
+	},
+	"packs": []
+}

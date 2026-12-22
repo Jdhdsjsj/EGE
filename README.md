@@ -1,0 +1,133 @@
+# EGE Bodycam
+
+Unreal Engine 5 ile geliştirilen, fotogerçekçi ve taktiksel bir **bodycam FPS** dikey dilimi. Arcade bir nişancı değil: göğüs kamerası optiği, fiziksel balistik, akustik ve yakın mesafe (CQB) yapay zekâsıyla gerçek bir vücut kamerası kaydı hissi hedefler.
+
+> **Durum: Faz 1 / 8 — proje iskeleti.** Henüz oynanabilir sürüm yok. İlk oynanabilir `.exe` (v0.1.0) Faz 8'de yayınlanacak.
+
+## Son sürümü indir
+
+**[⬇ Son Sürüm `.exe` İndir](https://github.com/Jdhdsjsj/EGE/releases/latest)**
+
+Releases sayfasında iki dosya olacak:
+
+| Dosya | Ne için |
+|---|---|
+| `EGE-Bodycam-vX.Y.Z-Setup.exe` | Kurulum sihirbazı: masaüstü kısayolu, başlat menüsü, kaldırma desteği |
+| `EGE-Bodycam-vX.Y.Z-Portable.zip` | Kurulumsuz: klasöre aç, `EGEBodycam.exe` dosyasını çalıştır |
+
+Henüz yayınlanmış sürüm yoksa bağlantı boş bir sayfa açar.
+
+## Oyun
+
+- **Mekân:** Terk edilmiş liman deposu ve idari bina — iki kat, bodrum, yağmurlu açık avlu.
+- **Görev:** Brifing → giriş noktası seçimi → silahlı şüphelileri etkisiz hale getirme veya yakalama → rehineyi güvenceye alma → tahliye.
+- **Arayüz:** Nişangâh, can barı, mermi sayacı, minimap yok. Ekranda yalnızca bodycam damgası.
+- **Kamera:** Göz değil göğüs hizası; fıçı distorsiyonlu geniş açı lens, gecikmeli otomatik pozlama, sensör kumu.
+- **Silah:** Serbest nişan (namlu ekranda bağımsız gezer), fiziksel mermi, delme ve sekme.
+- **Düşman:** Sese, ışığa ve ölü arkadaşına tepki veren; siper alan, kuşatan, bazen teslim olan yapay zekâ.
+
+## Sistem gereksinimleri
+
+Bunlar **hedef** değerlerdir; henüz ölçülmedi. Faz 7'deki performans çalışmasından sonra gerçek ölçümlerle güncellenecek.
+
+| | En az (hedef) | Önerilen (hedef) |
+|---|---|---|
+| İşletim sistemi | Windows 10 64-bit (22H2) | Windows 11 64-bit |
+| Ekran kartı | DirectX 12 + Shader Model 6 destekli, 6 GB VRAM | Donanım ray tracing destekli, 8 GB+ VRAM |
+| Bellek | 16 GB | 32 GB |
+| Depolama | SSD | NVMe SSD |
+
+DirectX 11 desteklenmez: Nanite ve Virtual Shadow Maps, DirectX 12 gerektirir.
+
+## Kontroller
+
+| Eylem | Tuş | Faz |
+|---|---|---|
+| Hareket | `W` `A` `S` `D` | 1 ✅ |
+| Bakış / nişan | Fare | 1 ✅ |
+| Köşeden kademeli eğilme | `Q` / `E` | 3 |
+| Kapıyı santim santim aralama | Etkileşim + fare tekerleği | 3 |
+| Kapıyı tekmeleyerek kırma | `Space` / `F` | 3 |
+| Sprint, çömelme, yüzüstü yatma | Faz 3'te kesinleşecek | 3 |
+| Ateş | Sol tık | 4 |
+| Gez-arpacık / optik (ADS) | Sağ tık | 4 |
+| Taktik şarjör değişimi (eski şarjör yelekte kalır) | `R` | 4 |
+| Hızlı şarjör değişimi (eski şarjör yere düşer) | `R` `R` | 4 |
+| Şarjör doluluk kontrolü | `R` basılı tut | 4 |
+| Taktik fener | `T` | 4 |
+| Lazer işaretleyici | `L` | 4 |
+| Turnike / bandaj | Faz 5'te kesinleşecek | 5 |
+
+Tuşlar kodda sabit değildir: **Project Settings → Game → EGE Input**.
+
+## Geliştiriciler için
+
+### Gerekenler
+
+- Unreal Engine **5.8** (Epic Games Launcher)
+- Visual Studio 2022 (17.14+) veya 2026, **Game development with C++** iş yükü
+- Git, Git LFS, GitHub CLI
+
+Tek komutla denetim:
+
+```powershell
+.\Tools\Check-Prereqs.ps1
+```
+
+### Derleme
+
+```powershell
+git lfs install
+git clone https://github.com/Jdhdsjsj/EGE.git D:\Dev\EGE
+cd D:\Dev\EGE
+```
+
+1. `EGEBodycam.uproject` dosyasına sağ tıkla → **Generate Visual Studio project files**.
+2. Oluşan `EGEBodycam.sln` dosyasını aç, yapılandırmayı **Development Editor / Win64** seç, **Build**.
+3. `EGEBodycam.uproject` dosyasına çift tıkla.
+
+Ayrıntılı kurulum, editör adımları ve doğrulama listesi: [Docs/Faz1-Kurulum.md](Docs/Faz1-Kurulum.md)
+
+### Harici içerik (önemli)
+
+Bu repoda **yalnızca `Content/EGE/`** izlenir. Fab ve Megascans'ten gelen her şey (`Content/Fab/`, `Content/External/` …) `.gitignore` ile dışlanır, çünkü:
+
+1. Bu paketler onlarca GB tutar ve Git LFS kotasını tüketir.
+2. Fab lisansı asset'lerin ham halini herkese açık bir repoda yeniden dağıtmaya izin vermez.
+
+Klonladıktan sonra hangi paketlerin eksik olduğunu görmek için:
+
+```powershell
+.\Tools\Check-ExternalAssets.ps1
+```
+
+Paket listesi: [Docs/Asset-Listesi.md](Docs/Asset-Listesi.md) · Kayıt: `Tools/ExternalAssets.manifest.json`
+
+### Depo düzeni
+
+```
+Config/      Motor, oyun ve girdi ayarları
+Source/      C++ kaynak kodu (tek runtime modül: EGEBodycam)
+Content/EGE  Projeye ait asset'ler (Git LFS)
+Docs/        Kurulum, mimari, asset listesi
+Tools/       PowerShell betikleri (ortam denetimi, repo, paketleme)
+```
+
+Mimari ve adlandırma kuralları: [Docs/Mimari.md](Docs/Mimari.md)
+
+## Yol haritası
+
+| Faz | Kapsam | Durum |
+|---|---|---|
+| 1 | Proje kurulumu, render ayarları, klasör mimarisi, Git/LFS | ✅ |
+| 2 | Bodycam kamera: lens materyali, otomatik pozlama, sarsıntı, REC arayüzü | |
+| 3 | Ağırlıklı hareket, eğilme, fiziksel kapı ve etkileşim | |
+| 4 | Serbest nişan, prosedürel silah, balistik ve delme | |
+| 5 | Bölgesel hasar, yelek, kanama ve travma | |
+| 6 | CQB yapay zekâsı ve akustik | |
+| 7 | Liman deposu haritası, görev akışı, performans | |
+| 8 | Paketleme, kurulum sihirbazı, GitHub Releases | |
+
+## Lisans
+
+Henüz bir lisans seçilmedi; seçilene kadar kaynak kodun tüm hakları saklıdır. Üçüncü taraf asset'ler kendi lisanslarına tabidir ve bu repoda yer almaz.

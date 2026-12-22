@@ -1,0 +1,83 @@
+# =============================================================================
+# EGE Bodycam - .gitattributes (satır sonları + Git LFS)
+# =============================================================================
+
+# Metin dosyalarında satır sonlarını Git yönetsin.
+* text=auto
+
+# --- Kaynak kod ve yapılandırma -------------------------------------------------
+*.h         text diff=cpp
+*.hpp       text diff=cpp
+*.cpp       text diff=cpp
+*.inl       text diff=cpp
+*.cs        text diff=csharp
+*.usf       text
+*.ush       text
+*.ini       text
+*.json      text
+*.uproject  text
+*.uplugin   text
+*.md        text
+*.txt       text
+*.editorconfig text
+
+# Windows betikleri CRLF ile çalışır.
+*.ps1       text eol=crlf
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.iss       text eol=crlf
+
+# --- Git LFS: Unreal ikili asset'leri ---------------------------------------------
+*.uasset    filter=lfs diff=lfs merge=lfs -text
+*.umap      filter=lfs diff=lfs merge=lfs -text
+*.ubulk     filter=lfs diff=lfs merge=lfs -text
+*.uexp      filter=lfs diff=lfs merge=lfs -text
+*.upk       filter=lfs diff=lfs merge=lfs -text
+*.udk       filter=lfs diff=lfs merge=lfs -text
+*.locres    filter=lfs diff=lfs merge=lfs -text
+
+# --- Git LFS: 3B model ve sahne kaynakları -----------------------------------------
+*.[fF][bB][xX]          filter=lfs diff=lfs merge=lfs -text
+*.[bB][lL][eE][nN][dD]  filter=lfs diff=lfs merge=lfs -text
+*.[aA][bB][cC]          filter=lfs diff=lfs merge=lfs -text
+*.[gG][lL][bB]          filter=lfs diff=lfs merge=lfs -text
+*.[uU][sS][dD][zZ]      filter=lfs diff=lfs merge=lfs -text
+*.[zZ][tT][lL]          filter=lfs diff=lfs merge=lfs -text
+*.[sS][pP][pP]          filter=lfs diff=lfs merge=lfs -text
+
+# --- Git LFS: doku ve görüntü ------------------------------------------------------
+*.[pP][nN][gG]          filter=lfs diff=lfs merge=lfs -text
+*.[jJ][pP][gG]          filter=lfs diff=lfs merge=lfs -text
+*.[jJ][pP][eE][gG]      filter=lfs diff=lfs merge=lfs -text
+*.[tT][gG][aA]          filter=lfs diff=lfs merge=lfs -text
+*.[bB][mM][pP]          filter=lfs diff=lfs merge=lfs -text
+*.[tT][iI][fF]          filter=lfs diff=lfs merge=lfs -text
+*.[tT][iI][fF][fF]      filter=lfs diff=lfs merge=lfs -text
+*.[eE][xX][rR]          filter=lfs diff=lfs merge=lfs -text
+*.[hH][dD][rR]          filter=lfs diff=lfs merge=lfs -text
+*.[pP][sS][dD]          filter=lfs diff=lfs merge=lfs -text
+*.[dD][dD][sS]          filter=lfs diff=lfs merge=lfs -text
+
+# --- Git LFS: ses -----------------------------------------------------------------
+*.[wW][aA][vV]          filter=lfs diff=lfs merge=lfs -text
+*.[oO][gG][gG]          filter=lfs diff=lfs merge=lfs -text
+*.[mM][pP]3             filter=lfs diff=lfs merge=lfs -text
+*.[fF][lL][aA][cC]      filter=lfs diff=lfs merge=lfs -text
+
+# --- Git LFS: video ---------------------------------------------------------------
+*.[mM][pP]4             filter=lfs diff=lfs merge=lfs -text
+*.[mM][oO][vV]          filter=lfs diff=lfs merge=lfs -text
+*.[aA][vV][iI]          filter=lfs diff=lfs merge=lfs -text
+*.[bB][kK]2             filter=lfs diff=lfs merge=lfs -text
+
+# --- Git LFS: diğer büyük ikili dosyalar ---------------------------------------------
+*.[tT][tT][fF]          filter=lfs diff=lfs merge=lfs -text
+*.[oO][tT][fF]          filter=lfs diff=lfs merge=lfs -text
+*.[zZ][iI][pP]          filter=lfs diff=lfs merge=lfs -text
+*.7[zZ]                 filter=lfs diff=lfs merge=lfs -text
+
+# --- İstisnalar: küçük ve GitHub sayfasında doğrudan görünmesi gerekenler ---------------
+# README görselleri LFS'e girmez (LFS işaretçisi README'de resim olarak görünmez).
+Docs/Media/**           -filter -diff -merge -text
+# Oyun ikonu küçüktür, normal Git nesnesi olarak kalır.
+*.ico                   binary

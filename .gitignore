@@ -1,0 +1,75 @@
+# =============================================================================
+# EGE Bodycam - .gitignore (Unreal Engine 5)
+# =============================================================================
+
+# --- Derleme çıktıları ve önbellekler: ASLA repoya girmez ---------------------
+# (Başında / yok: Plugins/<Eklenti>/Binaries gibi iç içe olanları da yakalar.)
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Build/ klasörü de girmez. Tek istisna oyun ikonudur: derleme çıktısı değil,
+# elle konan bir kaynak dosyadır (istemiyorsan alttaki üç satırı sil).
+/Build/*
+!/Build/Windows/
+/Build/Windows/*
+!/Build/Windows/Application.ico
+
+# Paketleme ve kurulum çıktıları (Faz 8)
+/Dist/
+/Staging/
+/Releases/
+
+# --- IDE / proje dosyaları (her makinede yeniden üretilir) ---------------------
+.vs/
+.vscode/
+.idea/
+.rider/
+*.sln
+*.slnx
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.xcodeproj
+*.xcworkspace
+*.code-workspace
+
+# --- İçerik: beyaz liste ------------------------------------------------------
+# Content/ altında yalnızca Content/EGE/ (kendi ürettiğimiz asset'ler) izlenir.
+# Geri kalan HER ŞEY haricidir ve repoya girmez:
+#   Content/Fab/, Content/Megascans/, Content/MSPresets/  -> Fab eklentisinin indirdikleri
+#   Content/External/                                     -> elle içe aktarılan paketler
+#   Content/<PaketAdı>/                                   -> Launcher "Add to Project" paketleri
+#   Content/Developers/, Content/Collections/             -> kişisel çalışma alanı
+# Bu paketlerin kaydı Tools/ExternalAssets.manifest.json dosyasında tutulur.
+/Content/*
+!/Content/EGE/
+
+# One File Per Actor kullanan haritaların dış aktör dosyaları: yalnızca bizim haritalarınki.
+!/Content/__ExternalActors__/
+/Content/__ExternalActors__/*
+!/Content/__ExternalActors__/EGE/
+!/Content/__ExternalObjects__/
+/Content/__ExternalObjects__/*
+!/Content/__ExternalObjects__/EGE/
+
+# --- Üçüncü taraf eklentiler (DLSS, FSR ...): ikili dağıtımları repoya girmez ----
+/Plugins/ThirdParty/
+
+# --- Makineye özel ayarlar -----------------------------------------------------
+/Config/User*.ini
+
+# --- İşletim sistemi ve geçici dosyalar ------------------------------------------
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+*.tmp
+*.bak
+*~
