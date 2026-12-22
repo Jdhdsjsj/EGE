@@ -26,14 +26,18 @@ if EDITOR_SCRIPT_DIR not in sys.path:
     sys.path.insert(0, EDITOR_SCRIPT_DIR)
 
 import build_audio            # noqa: E402  pylint: disable=wrong-import-position
+import build_depot_map        # noqa: E402  pylint: disable=wrong-import-position
 import build_dev_map          # noqa: E402  pylint: disable=wrong-import-position
 import build_lens_material    # noqa: E402  pylint: disable=wrong-import-position
+import build_materials        # noqa: E402  pylint: disable=wrong-import-position
 
 # (ad, modul). Sira onemlidir: sonraki adimlar oncekilerin urettigi asset'leri kullanabilir.
 STEPS = [
     ("lens materyali", build_lens_material),
+    ("basit materyaller", build_materials),
     ("yer tutucu sesler", build_audio),
     ("gelistirme haritasi", build_dev_map),
+    ("gorev haritasi", build_depot_map),
 ]
 
 

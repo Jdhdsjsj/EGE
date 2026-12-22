@@ -118,6 +118,9 @@ public:
 	bool HasRoundChambered() const { return bRoundChambered; }
 	int32 GetSpareMagazineCount() const { return SpareMagazines.Num(); }
 
+	/** Son atıştan bu yana geçen süre (saniye). Namlu alevi karanlıkta yer belli eder. */
+	float GetTimeSinceShot() const { return TimeSinceShot; }
+
 	/** Son şarjör kontrolünün sonucu ve zamanı (dünya saniyesi); hiç yapılmadıysa zaman negatiftir. */
 	EEGEMagazineEstimate GetLastMagazineEstimate() const { return LastMagazineEstimate; }
 	double GetLastMagazineCheckTime() const { return LastMagazineCheckTime; }

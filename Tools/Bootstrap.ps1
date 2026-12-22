@@ -324,7 +324,9 @@ $GeneratedAssets = @(
     'Content\EGE\Camera\M_BodycamLens.uasset',
     'Content\EGE\Audio\SW_Gunshot_Rifle_Close.uasset',
     'Content\EGE\Audio\SW_Rain_Loop.uasset',
-    'Content\EGE\Maps\Dev\L_Dev_Sandbox.umap'
+    'Content\EGE\Materials\M_Glass.uasset',
+    'Content\EGE\Maps\Dev\L_Dev_Sandbox.umap',
+    'Content\EGE\Maps\Depot\L_Depot.umap'
 )
 $MissingAssets = @($GeneratedAssets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:EgeRepoRoot $_) -PathType Leaf) })
 

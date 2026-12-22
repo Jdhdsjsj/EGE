@@ -85,6 +85,22 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perception", meta = (ClampMin = "0.05"))
 	float SenseInterval = 0.3f;
 
+	/** Karanlıkta bile fark edilen mesafe (cm): bu kadar yakındaki hedef ışıksız da görülür. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perception", meta = (ClampMin = "0.0"))
+	float DarkSightDistance = 450.0f;
+
+	/** Ateş eden hedef, namlu alevi yüzünden bu süre boyunca karanlıkta da görülür (saniye). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perception", meta = (ClampMin = "0.0"))
+	float MuzzleFlashMemory = 1.5f;
+
+	/** Bir lambanın hedefi görünür kıldığı mesafe, lambanın etki yarıçapının oranı olarak. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perception", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float LightVisibilityScale = 0.8f;
+
+	/** Hedefin üstünde bu yüksekliğe kadar tavan yoksa açık havadadır (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perception", meta = (ClampMin = "10.0"))
+	float CeilingProbeHeight = 1500.0f;
+
 	/** Yerde yatan arkadaşın fark edildiği en uzak mesafe (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Perception", meta = (ClampMin = "0.0"))
 	float BodyNoticeDistance = 1500.0f;
@@ -251,6 +267,12 @@ private:
 	bool MoveTo(const FVector& Location, bool bSprint);
 	bool HasArrived() const;
 	bool CanSeeTarget() const;
+
+	/**
+	 * Hedef görülebilecek kadar aydınlık mı? Karanlıktaki hedef ancak çok yakından, feneri yanıyorsa,
+	 * az önce ateş ettiyse ya da yanan bir lambanın ışığındaysa görülür. Şalteri indirmenin anlamı budur.
+	 */
+	bool IsIlluminated(const AActor* TargetActor) const;
 	bool IsAllyEngaging() const;
 	int32 CountDownedAllies() const;
 	float GetAimErrorScale() const;

@@ -17,8 +17,9 @@ class UTextBlock;
  *     UNIT: TACT-04
  *     AXON-SIM CAM 02
  *
- * Tek istisna, şarjör kontrolünden sonra ekranın altında kısa süre görünen kaba doluluk yazısıdır
- * ("MAG: ABOUT HALF"); Project Settings > Game > EGE Weapons altından kapatılabilir.
+ * İki istisna ekranın altındaki geçici satırda görünür ve ayarlardan kapatılabilir:
+ *   - telsiz altyazısı (görev akışı; Project Settings > Game > EGE Mission),
+ *   - şarjör kontrolünün kaba sonucu, "MAG: ABOUT HALF" (Project Settings > Game > EGE Weapons).
  *
  * Widget Blueprint'i yoktur; ağaç RebuildWidget içinde C++ ile kurulur.
  * Metinler ve renkler: Project Settings > Game > EGE Bodycam > Overlay.
@@ -38,7 +39,10 @@ private:
 	UTextBlock* CreateLine(FName Name, const FLinearColor& Color) const;
 	void RefreshTimestamp();
 	void RefreshBattery();
-	void RefreshMagazineCheck();
+	void RefreshStatusLine();
+
+	/** Şarjör kontrolü yazısı gösterilecekse metnini verir. */
+	bool GetMagazineCheckLine(FString& OutText);
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> RecDotText;
@@ -49,12 +53,12 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTextBlock> TimestampText;
 
-	/** Ekranın altında, şarjör kontrolünün sonucunu gösteren geçici satır. */
+	/** Ekranın altındaki geçici satır: telsiz altyazısı ya da şarjör kontrolünün sonucu. */
 	UPROPERTY(Transient)
-	TObjectPtr<UTextBlock> MagazineCheckText;
+	TObjectPtr<UTextBlock> StatusText;
 
-	/** Yazısı en son gösterilen şarjör kontrolünün zamanı (dünya saniyesi). */
-	double ShownMagazineCheckTime = -1.0;
+	/** Satırda en son gösterilen metin; yalnızca değiştiğinde yenilenir. */
+	FString ShownStatus;
 
 	/** Kaydın başlamasından bu yana geçen süre (saniye). */
 	float ElapsedSeconds = 0.0f;

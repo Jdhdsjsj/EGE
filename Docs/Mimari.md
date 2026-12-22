@@ -35,16 +35,17 @@ EGE/
 │     │                                       silah verisi (Data Asset), kovan
 │     ├─ Ballistics/                 [Faz 4] Mermi alt sistemi, yüzey tablosu, delme, sekme, hedef arayüzü
 │     ├─ Environment/                [Faz 4] Yüzey türü taşıyan yapı bloğu (gri kutu haritalar)
+│     │                              [Faz 7] Vurulabilir lamba, kırılabilir cam, ortam aktörü
 │     ├─ Health/                     [Faz 5] Sağlık bileşeni: bölgesel hasar, yelek, kanama, tedavi, baskılanma
 │     ├─ AI/                         [Faz 6] Düşman karakteri ve silahı, denetleyici (algı + durum makinesi),
 │     │                                       siper / kenar / kuşatma sorguları
 │     ├─ Audio/                      [Faz 6] Ses alt sistemi (olay → ses, yayılma gecikmesi, iç/dış mekân), ses ayarları
-│     └─ Mission/                    [Faz 7] Görev akışı, elektrik panosu
+│     └─ Mission/                    [Faz 7] Görev akışı (alt sistem), bölgeler, rehine, elektrik panosu
 │
 ├─ Content/
 │  ├─ EGE/                           Projeye ait asset'ler → Git LFS
 │  │  ├─ Maps/Dev/                   Geliştirme haritaları (L_Dev_Sandbox)
-│  │  ├─ Maps/Depot/                 Liman deposu (Faz 7)
+│  │  ├─ Maps/Depot/                 Liman deposu: L_Depot (oyunun açılış haritası)
 │  │  ├─ Core/                       Blueprint alt sınıfları (BP_EGECharacter ...)
 │  │  ├─ Camera/                     Lens post-process materyali, kamera verileri
 │  │  ├─ Characters/   Weapons/   AI/   Audio/   UI/   FX/
@@ -64,7 +65,7 @@ EGE/
 │  ├─ PublishRelease.ps1             GitHub Releases yayını
 │  ├─ Check-ExternalAssets.ps1       Harici içerik denetimi (+ ExternalAssets.manifest.json)
 │  └─ Editor/                        Editörde arayüzsüz çalışan, ekleyici Python betikleri (materyal, ses ve harita üretimi);
-│                                     ege_synth.py sesleri saf Python ile sentezler
+│                                     ege_synth.py sesleri saf Python ile sentezler; depot_plan.py görev haritasını tarif eder
 └─ AGENTS.md                         Yerel yapay zekâ ajanı için çalışma kuralları
 ```
 

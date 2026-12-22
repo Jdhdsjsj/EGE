@@ -11,6 +11,20 @@ Bu dosya, depoyu bu bilgisayarda açan yapay zekâ ajanı (Antigravity ve benzer
 
 Proje sahibi elle hiçbir komut çalıştırmayacak. Yalnızca aşağıdaki "İnsan adımları" ona aittir.
 
+## Şu anki durum
+
+Faz 1-7'nin bütün kodu ve Faz 8'in betikleri `main` dalında; **hiçbiri derlenmedi**. Ayrıntı: `Docs/Durum-Ozeti.md`. Bu oturumun işi, sırayla:
+
+1. İnsan adımları tamam mı bak (Unreal Engine 5.8 kurulu mu, `gh` oturumu açık mı). Değilse proje sahibine tek cümleyle söyle ve motoru gerektirmeyen işlere devam et.
+2. `Tools\Bootstrap.ps1` çalıştır. İlk derlemede hata çıkması beklenir: 36 `.cpp` dosyasının hiçbiri gerçek Unreal başlıklarına karşı derlenmedi. "Hata düzeltme" kurallarıyla düzelt, yeniden çalıştır; sıfır dönene kadar tekrarla.
+   Hataları bağımlılık sırasıyla ele al, böylece bir düzeltme sonrakileri de çözer:
+   `Core` → `Input` → `Camera` → `Movement` → `Interaction` → `Ballistics` → `Environment` → `Weapons` → `Health` → `Audio` → `AI` → `Mission` → `Character` → `UI`.
+3. Üretilen asset'leri (`Content/EGE/` altında: lens ve cam materyali, 29 ses, iki harita) commit et; Git LFS'e kendiliğinden girerler.
+4. Her fazın raporundaki varsayım listesini doğrula ve `Docs/Faz<N>-Denetim-Notlari.md` dosyalarını yaz.
+5. `Bootstrap.ps1` sıfır döndüyse `Tools\PublishRelease.ps1 -Version v0.1.0` ile paketle ve yayınla; indirme bağlantısını proje sahibine ilet.
+
+Bir adım takılırsa sonrakine geçme; nerede ve neden takıldığını `Docs/Yerel-Rapor.md` ile birlikte gönder.
+
 ## Her oturumda yapılacaklar
 
 ```powershell
@@ -18,7 +32,7 @@ git pull --rebase
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\Bootstrap.ps1
 ```
 
-`Bootstrap.ps1` ön koşulları winget ile kurar, editör hedefini derler, kodla üretilen asset'leri (lens materyali, geliştirme haritası) üretir ya da üretici betikler değiştiyse günceller, oyunu arayüzsüz çalıştırıp doğrular ve `Docs/Yerel-Rapor.md` dosyasını yazar. Çıkış koduna göre:
+`Bootstrap.ps1` ön koşulları winget ile kurar, editör hedefini derler, kodla üretilen asset'leri (lens ve cam materyali, yer tutucu sesler, geliştirme ve görev haritası) üretir ya da üretici betikler değiştiyse günceller, oyunu arayüzsüz çalıştırıp doğrular ve `Docs/Yerel-Rapor.md` dosyasını yazar. Çıkış koduna göre:
 
 | Kod | Anlamı | Yapılacak |
 |---|---|---|
@@ -48,11 +62,13 @@ Derleme çıktısı `Saved\EGE\build-editor.log` dosyasındadır; ilk hatalar `D
 
 ## Faz denetimi
 
-Her fazın raporunda (`Docs/Faz<N>-Rapor.md`) gerçek motorla doğrulanması gereken, harfle numaralanmış bir varsayım listesi var (Faz 1: A-D, Faz 2: E-H ...). Hepsini kurulu motorla doğrula ve sonucu `Docs/Faz<N>-Denetim-Notlari.md` dosyasına tek satırla yaz: `A1 — doğrulandı` ya da `A1 — düzeltildi: <ne>`.
+Her fazın raporunda (`Docs/Faz<N>-Rapor.md`) gerçek motorla doğrulanması gereken, harfle numaralanmış bir varsayım listesi var (Faz 1: A-D, Faz 2: E-H, Faz 3: I-K, Faz 4: L-N, Faz 5: O-P, Faz 6: Q-S, Faz 7: T-V; toplam 215 madde, dökümü `Docs/Durum-Ozeti.md` içinde). Hepsini kurulu motorla doğrula ve sonucu `Docs/Faz<N>-Denetim-Notlari.md` dosyasına tek satırla yaz: `A1 — doğrulandı` ya da `A1 — düzeltildi: <ne>`.
 
 Çalışma anı ve görsel maddeler için Faz 1 ve 2'de `Docs/Faz<N>-Kurulum.md` dosyasındaki doğrulama listesini, Faz 3'ten itibaren raporun "Çalışma anı" tablosunu kullan.
 
-`L_Dev_Sandbox` ve diğer üretilen haritalar `Tools\Editor\*.py` betikleriyle kurulur. Betikler ekleyicidir: var olan aktöre dokunmaz, eksik olanı ekler. Bir aktör yanlış üretildiyse betiği düzelt, aktörü haritadan sil ve `Bootstrap.ps1`'i yeniden çalıştır.
+Çalışma anı maddeleri oyunun gerçekten çalıştırılmasını gerektirir. Oyunu açıp sınayamıyorsan o maddeleri "sınanmadı" diye yaz; doğrulanmış gibi işaretleme. Yardımcı konsol komutları: `ege.Hurt <bölge> <hasar>` (oyuncuyu yaralar), `ege.Quality <0-3>` (grafik kalitesi), `show Navigation` (NavMesh); mermi yollarını çizmek için Project Settings → Game → EGE Ballistics → Debug Draw.
+
+`L_Dev_Sandbox`, `L_Depot` ve diğer üretilen içerik `Tools\Editor\*.py` betikleriyle kurulur. Betikler ekleyicidir: var olan aktöre dokunmaz, eksik olanı ekler. Bir aktör yanlış üretildiyse betiği düzelt, aktörü haritadan sil ve `Bootstrap.ps1`'i yeniden çalıştır.
 
 ## Paketleme ve yayın
 
@@ -64,7 +80,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\PublishRelease.ps1 -
 
 Betik sürüm numarasını yazar, commit atar, gönderir, gerekirse `Tools\BuildAndPackage.ps1` ile paketler ve dosyaları GitHub Releases'a yükler. Sonunda yazdığı **İndirme** bağlantısını proje sahibine ilet.
 
-Sürüm numaraları: her faz bir alt sürümdür (Faz 1 iskeleti `v0.0.1`, ilk oynanabilir sürüm `v0.1.0`). Var olan bir sürüm numarasını yeniden kullanma.
+Sürüm numaraları: ilk oynanabilir sürüm `v0.1.0`; sonraki düzeltmeler `v0.1.1`, `v0.1.2` ... Var olan bir sürüm numarasını yeniden kullanma.
+
+Yayın notuna şunu açıkça yaz: gri kutu harita ve yer tutucu sesler içeren bir geliştirme sürümüdür; hangi varsayımların çalışma anında sınanmadığını belirt.
 
 ## Asla
 

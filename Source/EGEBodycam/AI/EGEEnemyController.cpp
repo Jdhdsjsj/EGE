@@ -8,6 +8,8 @@
 #include "Character/EGECharacter.h"
 #include "Core/EGECollision.h"
 #include "Core/EGENoiseSubsystem.h"
+#include "Environment/EGEAmbienceActor.h"
+#include "Environment/EGELightFixture.h"
 #include "Health/EGEHealthComponent.h"
 #include "Interaction/EGEDoor.h"
 #include "Movement/EGECharacterMovementComponent.h"
@@ -137,7 +139,58 @@ bool AEGEEnemyController::CanSeeTarget() const
 	{
 		return false;
 	}
-	return EGETacticalQuery::HasLineOfSight(GetWorld(), GetChestLocation(), TargetActor->GetActorLocation(), Enemy, TargetActor);
+	return IsIlluminated(TargetActor)
+		&& EGETacticalQuery::HasLineOfSight(GetWorld(), GetChestLocation(), TargetActor->GetActorLocation(), Enemy, TargetActor);
+}
+
+bool AEGEEnemyController::IsIlluminated(const AActor* TargetActor) const
+{
+	const UWorld* World = GetWorld();
+	if (World == nullptr || TargetActor == nullptr)
+	{
+		return false;
+	}
+
+	const FVector TargetLocation = TargetActor->GetActorLocation();
+	const float Distance = static_cast<float>(FVector::Dist(TargetLocation, Enemy->GetActorLocation()));
+	if (Distance < DarkSightDistance)
+	{
+		return true;
+	}
+
+	// Feneri yanan ya da az önce ateş eden hedef kendi yerini belli eder.
+	const UEGEWeaponComponent* TargetWeapon = TargetActor->FindComponentByClass<UEGEWeaponComponent>();
+	if (TargetWeapon != nullptr && (TargetWeapon->IsFlashlightOn() || TargetWeapon->GetTimeSinceShot() < MuzzleFlashMemory))
+	{
+		return true;
+	}
+
+	// Açık havada: gündüz haritasında her zaman, gece haritasında ay ışığının yettiği mesafeye kadar görünür.
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(EGEEnemyCeilingProbe), false, TargetActor);
+	FHitResult Ceiling;
+	if (!World->LineTraceSingleByChannel(Ceiling, TargetLocation, TargetLocation + FVector(0.0, 0.0, CeilingProbeHeight), ECC_Visibility, Params))
+	{
+		const TActorIterator<AEGEAmbienceActor> Ambience(World);
+		return !Ambience || Distance < Ambience->OutdoorSightDistance;
+	}
+
+	// İç mekânda: yanan bir lambanın ışığı hedefe ulaşıyorsa görünür.
+	for (TActorIterator<AEGELightFixture> It(World); It; ++It)
+	{
+		const AEGELightFixture* Fixture = *It;
+		if (!Fixture->IsLit())
+		{
+			continue;
+		}
+
+		const FVector LightLocation = Fixture->GetActorLocation() - FVector(0.0, 0.0, Fixture->LightDrop);
+		if (FVector::Dist(LightLocation, TargetLocation) < Fixture->AttenuationRadius * LightVisibilityScale
+			&& EGETacticalQuery::HasLineOfSight(World, LightLocation, TargetLocation, Fixture, TargetActor))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 bool AEGEEnemyController::IsAllyEngaging() const
@@ -354,7 +407,7 @@ void AEGEEnemyController::HandlePerception(AActor* Actor, const FAIStimulus Stim
 			return;
 		}
 
-		if (Stimulus.WasSuccessfullySensed() && Player->GetHealth()->IsFunctional())
+		if (Stimulus.WasSuccessfullySensed() && Player->GetHealth()->IsFunctional() && IsIlluminated(Player))
 		{
 			bTargetVisible = true;
 			AcquireTarget(Actor, Actor->GetActorLocation());
@@ -481,14 +534,29 @@ void AEGEEnemyController::TickSenses()
 		return;
 	}
 
+	// --- Görme yoklaması: algı sistemi yalnızca değişimde haber verir. Karanlıkta fark edilmeyen oyuncu,
+	//     sonradan aydınlığa çıkarsa ya da fenerini yakarsa burada yakalanır. ---
+	const APlayerController* PlayerController = World->GetFirstPlayerController();
+	AEGECharacter* Player = PlayerController != nullptr ? Cast<AEGECharacter>(PlayerController->GetPawn()) : nullptr;
+	if (Player != nullptr && Player->GetHealth()->IsFunctional())
+	{
+		const FVector ToPlayer = Player->GetActorLocation() - Enemy->GetActorLocation();
+		const bool bInCone = FVector::DotProduct(ToPlayer.GetSafeNormal(), Enemy->GetActorForwardVector()) > FMath::Cos(FMath::DegreesToRadians(PeripheralVisionAngle));
+		if (ToPlayer.Size() < SightRadius && bInCone && IsIlluminated(Player)
+			&& EGETacticalQuery::HasLineOfSight(World, GetChestLocation(), Player->GetActorLocation(), Enemy, Player))
+		{
+			bTargetVisible = true;
+			AcquireTarget(Player, Player->GetActorLocation());
+			return;
+		}
+	}
+
 	if (State != EEGEEnemyState::Idle && State != EEGEEnemyState::Investigate)
 	{
 		return;
 	}
 
 	// --- Fener: oyuncunun feneri üstüme düşüyorsa ışığın geldiği yere bakarım ---
-	const APlayerController* PlayerController = World->GetFirstPlayerController();
-	const AEGECharacter* Player = PlayerController != nullptr ? Cast<AEGECharacter>(PlayerController->GetPawn()) : nullptr;
 	const UEGEWeaponComponent* PlayerWeapon = Player != nullptr ? Player->GetWeapon() : nullptr;
 	if (PlayerWeapon != nullptr && PlayerWeapon->IsFlashlightOn())
 	{

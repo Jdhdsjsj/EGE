@@ -3,6 +3,7 @@
 #include "UI/EGEBodycamOverlayWidget.h"
 
 #include "Camera/EGEBodycamSettings.h"
+#include "Mission/EGEMissionSubsystem.h"
 #include "Weapons/EGEWeaponComponent.h"
 #include "Weapons/EGEWeaponSettings.h"
 
@@ -44,8 +45,8 @@ namespace
 	const FAnchors BottomCenterAnchor(0.5f, 1.0f, 0.5f, 1.0f);
 	const FVector2D BottomCenterAlignment(0.5, 1.0);
 
-	// Şarjör kontrolü yazısının ekranın alt kenarından uzaklığı, damga kenar boşluğunun katı olarak.
-	constexpr float MagazineCheckMarginScale = 3.0f;
+	// Geçici satırın ekranın alt kenarından uzaklığı, damga kenar boşluğunun katı olarak.
+	constexpr float StatusLineMarginScale = 3.0f;
 
 	const TCHAR* GetMagazineEstimateText(const EEGEMagazineEstimate Estimate)
 	{
@@ -138,14 +139,14 @@ void UEGEBodycamOverlayWidget::BuildWidgetTree()
 	CameraText->SetText(FText::FromString(Settings->CameraId));
 	Stack->AddChildToVerticalBox(CameraText)->SetHorizontalAlignment(HAlign_Right);
 
-	// Şarjör kontrolünün sonucu: yalnızca kontrolden sonra kısa süre görünür.
-	MagazineCheckText = CreateLine(TEXT("MagazineCheck"), Settings->OverlayTextColor);
-	MagazineCheckText->SetVisibility(ESlateVisibility::Collapsed);
-	UCanvasPanelSlot* MagazineSlot = Root->AddChildToCanvas(MagazineCheckText);
-	MagazineSlot->SetAnchors(BottomCenterAnchor);
-	MagazineSlot->SetAlignment(BottomCenterAlignment);
-	MagazineSlot->SetPosition(FVector2D(0.0, -Settings->OverlayMargin * MagazineCheckMarginScale));
-	MagazineSlot->SetAutoSize(true);
+	// Geçici satır: telsiz altyazısı ya da şarjör kontrolünün sonucu.
+	StatusText = CreateLine(TEXT("Status"), Settings->OverlayTextColor);
+	StatusText->SetVisibility(ESlateVisibility::Collapsed);
+	UCanvasPanelSlot* StatusLineSlot = Root->AddChildToCanvas(StatusText);
+	StatusLineSlot->SetAnchors(BottomCenterAnchor);
+	StatusLineSlot->SetAlignment(BottomCenterAlignment);
+	StatusLineSlot->SetPosition(FVector2D(0.0, -Settings->OverlayMargin * StatusLineMarginScale));
+	StatusLineSlot->SetAutoSize(true);
 }
 
 void UEGEBodycamOverlayWidget::NativeConstruct()
@@ -177,37 +178,52 @@ void UEGEBodycamOverlayWidget::NativeTick(const FGeometry& MyGeometry, const flo
 
 	RefreshTimestamp();
 	RefreshBattery();
-	RefreshMagazineCheck();
+	RefreshStatusLine();
 }
 
-void UEGEBodycamOverlayWidget::RefreshMagazineCheck()
+bool UEGEBodycamOverlayWidget::GetMagazineCheckLine(FString& OutText)
 {
-	if (MagazineCheckText == nullptr)
-	{
-		return;
-	}
-
 	const UEGEWeaponSettings* Settings = GetDefault<UEGEWeaponSettings>();
 	const APawn* Pawn = GetOwningPlayerPawn();
 	const UEGEWeaponComponent* Weapon = Pawn != nullptr ? Pawn->FindComponentByClass<UEGEWeaponComponent>() : nullptr;
 	const UWorld* World = GetWorld();
 
 	const double CheckTime = Weapon != nullptr ? Weapon->GetLastMagazineCheckTime() : -1.0;
-	const bool bShow = Settings->bShowMagazineCheckText && World != nullptr && CheckTime >= 0.0
-		&& World->GetTimeSeconds() - CheckTime < Settings->MagazineCheckTextDuration;
-
-	if (!bShow)
+	if (!Settings->bShowMagazineCheckText || World == nullptr || CheckTime < 0.0
+		|| World->GetTimeSeconds() - CheckTime >= Settings->MagazineCheckTextDuration)
 	{
-		MagazineCheckText->SetVisibility(ESlateVisibility::Collapsed);
+		return false;
+	}
+
+	OutText = GetMagazineEstimateText(Weapon->GetLastMagazineEstimate());
+	return true;
+}
+
+void UEGEBodycamOverlayWidget::RefreshStatusLine()
+{
+	if (StatusText == nullptr)
+	{
 		return;
 	}
 
-	if (CheckTime != ShownMagazineCheckTime)
+	// Telsiz altyazısı önceliklidir; yoksa şarjör kontrolünün sonucu gösterilir.
+	FString Line;
+	const UWorld* World = GetWorld();
+	const UEGEMissionSubsystem* Mission = World != nullptr ? World->GetSubsystem<UEGEMissionSubsystem>() : nullptr;
+	const bool bShow = (Mission != nullptr && Mission->GetCaption(Line)) || GetMagazineCheckLine(Line);
+
+	if (!bShow)
 	{
-		ShownMagazineCheckTime = CheckTime;
-		MagazineCheckText->SetText(FText::FromString(GetMagazineEstimateText(Weapon->GetLastMagazineEstimate())));
+		StatusText->SetVisibility(ESlateVisibility::Collapsed);
+		return;
 	}
-	MagazineCheckText->SetVisibility(ESlateVisibility::HitTestInvisible);
+
+	if (!Line.Equals(ShownStatus))
+	{
+		ShownStatus = Line;
+		StatusText->SetText(FText::FromString(Line));
+	}
+	StatusText->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
 void UEGEBodycamOverlayWidget::RefreshTimestamp()
