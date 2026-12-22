@@ -326,8 +326,20 @@ $GeneratedAssets = @(
 )
 $MissingAssets = @($GeneratedAssets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:EgeRepoRoot $_) -PathType Leaf) })
 
-if ($MissingAssets.Count -eq 0) {
-    Add-Result 'Kodla üretilen içerik' 'OK' "$($GeneratedAssets.Count) dosyanın hepsi var."
+# Üretici betikler eklemelidir: değiştiklerinde (yeni fazda haritaya kapı eklenmesi gibi) yeniden çalıştırılır.
+# Son başarılı çalıştırmadaki betiklerin özeti Saved\EGE\content.stamp dosyasında tutulur.
+$ContentStampFile = Join-Path $script:EgeLogDir 'content.stamp'
+$ContentScripts = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Editor') -Filter '*.py' -File | Sort-Object Name)
+$ContentStamp = ($ContentScripts | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join '-'
+$PreviousStamp = ''
+if (Test-Path -LiteralPath $ContentStampFile -PathType Leaf) {
+    $PreviousStamp = [string](Get-Content -LiteralPath $ContentStampFile -Raw)
+    $PreviousStamp = $PreviousStamp.Trim()
+}
+$ScriptsChanged = $PreviousStamp -ne $ContentStamp
+
+if ($MissingAssets.Count -eq 0 -and -not $ScriptsChanged) {
+    Add-Result 'Kodla üretilen içerik' 'OK' "$($GeneratedAssets.Count) dosyanın hepsi var, üretici betikler değişmemiş."
 }
 elseif ($SkipContent) {
     Add-Result 'Kodla üretilen içerik' 'ATLANDI' '-SkipContent verildi.'
@@ -342,8 +354,17 @@ else {
     $ContentCode = Invoke-EgeEditor -EditorCmd $EditorCmd -ArgumentLine $ContentArguments -LogFile $ContentLog
 
     $StillMissing = @($GeneratedAssets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:EgeRepoRoot $_) -PathType Leaf) })
-    if ($StillMissing.Count -eq 0) {
-        Add-Result 'Kodla üretilen içerik' 'KURULDU' "$($MissingAssets.Count) dosya Tools\Editor\build_content.py ile üretildi."
+    $ContentSucceeded = $false
+    if (Test-Path -LiteralPath $ContentLog -PathType Leaf) {
+        $ContentSucceeded = @(Select-String -LiteralPath $ContentLog -Pattern 'SONUC: tum adimlar tamam' -SimpleMatch).Count -gt 0
+    }
+
+    if ($StillMissing.Count -eq 0 -and $ContentSucceeded) {
+        Set-Content -LiteralPath $ContentStampFile -Value $ContentStamp -Encoding ASCII
+        Add-Result 'Kodla üretilen içerik' 'KURULDU' "Tools\Editor\build_content.py çalıştı: $($MissingAssets.Count) eksik dosya üretildi, var olanlar güncellendi."
+    }
+    elseif ($StillMissing.Count -eq 0) {
+        Add-Result 'Kodla üretilen içerik' 'HATA' "Dosyalar var ama betik başarı satırını yazmadı (çıkış kodu $ContentCode). Çıktı: Saved\EGE\build-content.log"
     }
     elseif ($ContentCode -eq -1) {
         Add-Result 'Kodla üretilen içerik' 'HATA' "Editör $EditorTimeoutMinutes dakikada bitmedi. Çıktı: Saved\EGE\build-content.log"

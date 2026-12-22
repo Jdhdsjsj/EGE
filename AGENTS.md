@@ -18,7 +18,7 @@ git pull --rebase
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\Bootstrap.ps1
 ```
 
-`Bootstrap.ps1` ön koşulları winget ile kurar, editör hedefini derler, kodla üretilen asset'leri (lens materyali, geliştirme haritası) üretir, oyunu arayüzsüz çalıştırıp doğrular ve `Docs/Yerel-Rapor.md` dosyasını yazar. Çıkış koduna göre:
+`Bootstrap.ps1` ön koşulları winget ile kurar, editör hedefini derler, kodla üretilen asset'leri (lens materyali, geliştirme haritası) üretir ya da üretici betikler değiştiyse günceller, oyunu arayüzsüz çalıştırıp doğrular ve `Docs/Yerel-Rapor.md` dosyasını yazar. Çıkış koduna göre:
 
 | Kod | Anlamı | Yapılacak |
 |---|---|---|
@@ -50,7 +50,9 @@ Derleme çıktısı `Saved\EGE\build-editor.log` dosyasındadır; ilk hatalar `D
 
 Her fazın raporunda (`Docs/Faz<N>-Rapor.md`) gerçek motorla doğrulanması gereken, harfle numaralanmış bir varsayım listesi var (Faz 1: A-D, Faz 2: E-H ...). Hepsini kurulu motorla doğrula ve sonucu `Docs/Faz<N>-Denetim-Notlari.md` dosyasına tek satırla yaz: `A1 — doğrulandı` ya da `A1 — düzeltildi: <ne>`.
 
-Çalışma anı ve görsel maddeler için her fazın `Docs/Faz<N>-Kurulum.md` dosyasındaki doğrulama listesini kullan.
+Çalışma anı ve görsel maddeler için Faz 1 ve 2'de `Docs/Faz<N>-Kurulum.md` dosyasındaki doğrulama listesini, Faz 3'ten itibaren raporun "Çalışma anı" tablosunu kullan.
+
+`L_Dev_Sandbox` ve diğer üretilen haritalar `Tools\Editor\*.py` betikleriyle kurulur. Betikler ekleyicidir: var olan aktöre dokunmaz, eksik olanı ekler. Bir aktör yanlış üretildiyse betiği düzelt, aktörü haritadan sil ve `Bootstrap.ps1`'i yeniden çalıştır.
 
 ## Paketleme ve yayın
 

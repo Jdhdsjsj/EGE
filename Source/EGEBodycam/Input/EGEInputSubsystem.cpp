@@ -9,6 +9,21 @@
 #include "InputMappingContext.h"
 #include "InputModifiers.h"
 
+namespace EGEInputActions
+{
+	const FName Move(TEXT("IA_Move"));
+	const FName Look(TEXT("IA_Look"));
+	const FName Sprint(TEXT("IA_Sprint"));
+	const FName SlowWalk(TEXT("IA_SlowWalk"));
+	const FName Crouch(TEXT("IA_Crouch"));
+	const FName Prone(TEXT("IA_Prone"));
+	const FName LeanLeft(TEXT("IA_LeanLeft"));
+	const FName LeanRight(TEXT("IA_LeanRight"));
+	const FName Interact(TEXT("IA_Interact"));
+	const FName Kick(TEXT("IA_Kick"));
+	const FName Adjust(TEXT("IA_Adjust"));
+}
+
 namespace
 {
 	UInputAction* CreateAction(UObject* Outer, const FName Name, const EInputActionValueType ValueType)
@@ -71,8 +86,8 @@ void UEGEInputSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	const UEGEInputSettings* Settings = GetDefault<UEGEInputSettings>();
 
-	MoveAction = CreateAction(this, TEXT("IA_Move"), EInputActionValueType::Axis2D);
-	LookAction = CreateAction(this, TEXT("IA_Look"), EInputActionValueType::Axis2D);
+	MoveAction = CreateAction(this, EGEInputActions::Move, EInputActionValueType::Axis2D);
+	LookAction = CreateAction(this, EGEInputActions::Look, EInputActionValueType::Axis2D);
 
 	DefaultContext = NewObject<UInputMappingContext>(this, TEXT("IMC_Default"));
 	DefaultContextPriority = Settings->DefaultContextPriority;
@@ -84,13 +99,54 @@ void UEGEInputSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	MapLookMouse(*DefaultContext, LookAction, Settings->LookSensitivity, Settings->bInvertLookY);
 
-	UE_LOG(LogEGE, Log, TEXT("[Input] IMC_Default built in C++ (IA_Move, IA_Look)."));
+	AddKeyAction(EGEInputActions::Sprint, Settings->SprintKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::SlowWalk, Settings->SlowWalkKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Crouch, Settings->CrouchKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Prone, Settings->ProneKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::LeanLeft, Settings->LeanLeftKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::LeanRight, Settings->LeanRightKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Interact, Settings->InteractKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Kick, Settings->KickKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Adjust, Settings->AdjustAxisKey, /*bAxis*/ true);
+
+	UE_LOG(LogEGE, Log, TEXT("[Input] IMC_Default built in C++ (%d actions)."), Actions.Num() + 2);
+}
+
+void UEGEInputSubsystem::AddKeyAction(const FName ActionName, const FKey& Key, const bool bAxis)
+{
+	UInputAction* Action = CreateAction(this, ActionName, bAxis ? EInputActionValueType::Axis1D : EInputActionValueType::Boolean);
+	Actions.Add(ActionName, Action);
+
+	if (Key.IsValid())
+	{
+		DefaultContext->MapKey(Action, Key);
+	}
+	else
+	{
+		UE_LOG(LogEGE, Warning, TEXT("[Input] '%s' has no key assigned in Project Settings > Game > EGE Input."), *ActionName.ToString());
+	}
+}
+
+const UInputAction* UEGEInputSubsystem::GetAction(const FName ActionName) const
+{
+	if (ActionName == EGEInputActions::Move)
+	{
+		return MoveAction;
+	}
+	if (ActionName == EGEInputActions::Look)
+	{
+		return LookAction;
+	}
+
+	const TObjectPtr<UInputAction>* Found = Actions.Find(ActionName);
+	return Found != nullptr ? Found->Get() : nullptr;
 }
 
 void UEGEInputSubsystem::Deinitialize()
 {
 	MoveAction = nullptr;
 	LookAction = nullptr;
+	Actions.Empty();
 	DefaultContext = nullptr;
 
 	Super::Deinitialize();

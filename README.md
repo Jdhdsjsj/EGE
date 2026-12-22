@@ -2,7 +2,7 @@
 
 Unreal Engine 5 ile geliştirilen, fotogerçekçi ve taktiksel bir **bodycam FPS** dikey dilimi. Arcade bir nişancı değil: göğüs kamerası optiği, fiziksel balistik, akustik ve yakın mesafe (CQB) yapay zekâsıyla gerçek bir vücut kamerası kaydı hissi hedefler.
 
-> **Durum: Faz 2 / 8 — gövde kamerası.** Henüz oynanabilir sürüm yok. Paketleme ve yayın betikleri hazır; ilk `.exe`, proje gerçek bir Unreal Engine kurulumunda derlenip doğrulandıktan sonra yayınlanacak.
+> **Durum: Faz 3 / 8 — hareket ve fiziksel kapı.** Henüz oynanabilir sürüm yok. Paketleme ve yayın betikleri hazır; ilk `.exe`, proje gerçek bir Unreal Engine kurulumunda derlenip doğrulandıktan sonra yayınlanacak.
 
 ## Son sürümü indir
 
@@ -45,10 +45,14 @@ DirectX 11 desteklenmez: Nanite ve Virtual Shadow Maps, DirectX 12 gerektirir.
 |---|---|---|
 | Hareket | `W` `A` `S` `D` | 1 ✅ |
 | Bakış / nişan | Fare | 1 ✅ |
-| Köşeden kademeli eğilme | `Q` / `E` | 3 |
-| Kapıyı santim santim aralama | Etkileşim + fare tekerleği | 3 |
-| Kapıyı tekmeleyerek kırma | `Space` / `F` | 3 |
-| Sprint, çömelme, yüzüstü yatma | Faz 3'te kesinleşecek | 3 |
+| Sprint (basılı tut, yalnızca ileri) | `Sol Shift` | 3 |
+| Yavaş, sessiz yürüyüş (basılı tut) | `Sol Alt` | 3 |
+| Çömelme | `Sol Ctrl` | 3 |
+| Yüzüstü yatma | `Z` | 3 |
+| Köşeden kademeli eğilme (basılı tuttukça artar) | `Q` / `E` | 3 |
+| Etkileşim: kapıyı itme | `F` | 3 |
+| Kapıyı santim santim aralama / kapatma | Kapıya bakarken fare tekerleği | 3 |
+| Kapıyı tekmeleyerek kırma | `Space` | 3 |
 | Ateş | Sol tık | 4 |
 | Gez-arpacık / optik (ADS) | Sağ tık | 4 |
 | Taktik şarjör değişimi (eski şarjör yelekte kalır) | `R` | 4 |
@@ -133,7 +137,7 @@ Mimari ve adlandırma kuralları: [Docs/Mimari.md](Docs/Mimari.md)
 |---|---|---|
 | 1 | Proje kurulumu, render ayarları, klasör mimarisi, Git/LFS | Yazıldı, derlenmedi |
 | 2 | Bodycam kamera: lens materyali, otomatik pozlama, sarsıntı, REC arayüzü | Yazıldı, derlenmedi |
-| 3 | Ağırlıklı hareket, eğilme, fiziksel kapı ve etkileşim | |
+| 3 | Ağırlıklı hareket, eğilme, fiziksel kapı ve etkileşim | Yazıldı, derlenmedi |
 | 4 | Serbest nişan, prosedürel silah, balistik ve delme | |
 | 5 | Bölgesel hasar, yelek, kanama ve travma | |
 | 6 | CQB yapay zekâsı ve akustik | |

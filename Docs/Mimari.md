@@ -23,12 +23,13 @@ EGE/
 │     ├─ EGEBodycam.h / .cpp         Modül tanımı, LogEGE
 │     ├─ Core/                       [Faz 1] GameMode, GameInstance, PlayerController,
 │     │                                       trace kanalı + yüzey sabitleri, yapılandırma denetimi
+│     │                              [Faz 3] Gürültü alt sistemi (yapay zekâ işitmesi + ses için tek kaynak)
 │     ├─ Input/                      [Faz 1] Girdi ayarları, C++ ile üretilen Input Action + Mapping Context
 │     ├─ Character/                  [Faz 1 → 3] Oyuncu karakteri
 │     ├─ Camera/                     [Faz 2] Bodycam bileşeni, prosedürel sarsıntı, pozlama sürücüsü
 │     ├─ UI/                         [Faz 2] Diegetik REC arayüzü
-│     ├─ Movement/                   [Faz 3] Ağırlıklı hareket, eğilme, duruşlar
-│     ├─ Interaction/                [Faz 3] Etkileşim arayüzü, fiziksel kapı
+│     ├─ Movement/                   [Faz 3] Ağırlıklı hareket, duruşlar, dayanıklılık, eğilme
+│     ├─ Interaction/                [Faz 3] Etkileşim arayüzü ve bileşeni, fiziksel kapı
 │     ├─ Weapons/                    [Faz 4] Serbest nişan, silah kinematiği, şarjör, fener, lazer
 │     ├─ Ballistics/                 [Faz 4] Fiziksel mermi, delme, sekme
 │     ├─ Health/                     [Faz 5] Bölgesel hasar, yelek, kanama, bastırılma
@@ -58,7 +59,7 @@ EGE/
 │  ├─ Installer.iss                  Inno Setup betiği
 │  ├─ PublishRelease.ps1             GitHub Releases yayını
 │  ├─ Check-ExternalAssets.ps1       Harici içerik denetimi (+ ExternalAssets.manifest.json)
-│  └─ Editor/                        Editörde arayüzsüz çalışan Python betikleri (harita üretimi)
+│  └─ Editor/                        Editörde arayüzsüz çalışan, ekleyici Python betikleri (materyal ve harita üretimi)
 └─ AGENTS.md                         Yerel yapay zekâ ajanı için çalışma kuralları
 ```
 

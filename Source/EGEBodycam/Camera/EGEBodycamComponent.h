@@ -113,6 +113,13 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
+	/**
+	 * Gövdenin duruşundan gelen kamera kayması (eğilme). Kamera yerel uzayındadır: X ileri, Y sağ, Z yukarı.
+	 * Sarsıntı bunun üstüne eklenir.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "EGE|Bodycam")
+	void SetPoseOffset(FVector Location, FRotator Rotation);
+
 	/** Ayar yapıları çalışma anında değiştirildiyse kameraya ve lens materyaline yeniden uygular. */
 	UFUNCTION(BlueprintCallable, Category = "EGE|Bodycam")
 	void ApplySettings();
@@ -148,4 +155,7 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> LensMaterial;
+
+	FVector PoseLocation = FVector::ZeroVector;
+	FRotator PoseRotation = FRotator::ZeroRotator;
 };

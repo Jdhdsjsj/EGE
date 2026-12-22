@@ -7,6 +7,9 @@
 #include "Camera/EGEBodycamSettings.h"
 #include "Camera/EGECameraMotionComponent.h"
 #include "Input/EGEInputSubsystem.h"
+#include "Interaction/EGEInteractionComponent.h"
+#include "Movement/EGECharacterMovementComponent.h"
+#include "Movement/EGELeanComponent.h"
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -22,11 +25,15 @@ namespace
 {
 	// Kameranın kapsül merkezine göre varsayılan konumu (cm): göz değil, göğüs hizası.
 	// Gövde mesh'i atanıp kamera bodycam_socket'e bağlandığında bu değer devreden çıkar.
+	// Z, oyun sırasında hareket bileşenindeki duruş yüksekliklerinden yeniden hesaplanır.
 	const FVector DefaultChestCameraOffset(18.0, 0.0, 42.0);
 }
 
-AEGECharacter::AEGECharacter()
+AEGECharacter::AEGECharacter(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UEGECharacterMovementComponent>(ACharacter::CharacterMovementComponentName))
 {
+	PrimaryActorTick.bCanEverTick = true;
+
 	BodycamCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("BodycamCamera"));
 	BodycamCamera->SetupAttachment(GetCapsuleComponent());
 	BodycamCamera->SetRelativeLocation(DefaultChestCameraOffset);
@@ -34,6 +41,8 @@ AEGECharacter::AEGECharacter()
 
 	CameraMotion = CreateDefaultSubobject<UEGECameraMotionComponent>(TEXT("CameraMotion"));
 	Bodycam = CreateDefaultSubobject<UEGEBodycamComponent>(TEXT("Bodycam"));
+	Lean = CreateDefaultSubobject<UEGELeanComponent>(TEXT("Lean"));
+	Interaction = CreateDefaultSubobject<UEGEInteractionComponent>(TEXT("Interaction"));
 
 	// Gövde yalnızca yatay bakışı izler; dikey bakış kamerada kalır.
 	bUseControllerRotationPitch = false;
@@ -46,7 +55,59 @@ void AEGECharacter::BeginPlay()
 	// Bileşenlerin BeginPlay'i Super içinde çalışır; gövde mesh'i kamera sokete bağlanmadan önce hazır olmalı.
 	ApplyBodyMeshFromSettings();
 
+	if (const USkeletalMeshComponent* BodyMesh = GetMesh())
+	{
+		MeshStandingZ = static_cast<float>(BodyMesh->GetRelativeLocation().Z);
+	}
+
 	Super::BeginPlay();
+}
+
+UEGECharacterMovementComponent* AEGECharacter::GetEGEMovement() const
+{
+	return Cast<UEGECharacterMovementComponent>(GetCharacterMovement());
+}
+
+void AEGECharacter::Tick(const float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+
+	if (const UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		// Yorgunluk nefesi ve kamera salınımını büyütür.
+		CameraMotion->SetExertion(Movement->GetExertion());
+	}
+
+	UpdateStanceVisuals();
+}
+
+void AEGECharacter::UpdateStanceVisuals()
+{
+	const UEGECharacterMovementComponent* Movement = GetEGEMovement();
+	const UCapsuleComponent* Capsule = GetCapsuleComponent();
+	if (Movement == nullptr || Capsule == nullptr)
+	{
+		return;
+	}
+
+	const float HalfHeight = Capsule->GetUnscaledCapsuleHalfHeight();
+
+	// Gövde mesh'i yokken kamera kapsüle bağlıdır: yüksekliğini duruş belirler.
+	// Mesh varken kamera sokettedir ve animasyon taşır; burada dokunulmaz.
+	if (BodycamCamera->GetAttachParent() == Capsule)
+	{
+		FVector CameraLocation = BodycamCamera->GetRelativeLocation();
+		CameraLocation.Z = Movement->GetCameraHeightAboveFloor() - HalfHeight;
+		BodycamCamera->SetRelativeLocation(CameraLocation);
+	}
+
+	// Kapsül kısalınca merkezi alçalır; mesh aynı miktarda yukarı kaydırılır ki ayaklar yerde kalsın.
+	if (USkeletalMeshComponent* BodyMesh = GetMesh())
+	{
+		FVector MeshLocation = BodyMesh->GetRelativeLocation();
+		MeshLocation.Z = MeshStandingZ + (Movement->StandingHalfHeight - HalfHeight);
+		BodyMesh->SetRelativeLocation(MeshLocation);
+	}
 }
 
 void AEGECharacter::ApplyBodyMeshFromSettings()
@@ -93,6 +154,25 @@ void AEGECharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 
 	EnhancedInput->BindAction(InputSet->GetMoveAction(), ETriggerEvent::Triggered, this, &AEGECharacter::HandleMove);
 	EnhancedInput->BindAction(InputSet->GetLookAction(), ETriggerEvent::Triggered, this, &AEGECharacter::HandleLook);
+
+	// Basılı tutulan eylemler: basınca başlar, bırakınca biter.
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Sprint), ETriggerEvent::Started, this, &AEGECharacter::HandleSprintStarted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Sprint), ETriggerEvent::Completed, this, &AEGECharacter::HandleSprintCompleted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::SlowWalk), ETriggerEvent::Started, this, &AEGECharacter::HandleSlowWalkStarted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::SlowWalk), ETriggerEvent::Completed, this, &AEGECharacter::HandleSlowWalkCompleted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::LeanLeft), ETriggerEvent::Started, this, &AEGECharacter::HandleLeanLeftStarted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::LeanLeft), ETriggerEvent::Completed, this, &AEGECharacter::HandleLeanLeftCompleted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::LeanRight), ETriggerEvent::Started, this, &AEGECharacter::HandleLeanRightStarted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::LeanRight), ETriggerEvent::Completed, this, &AEGECharacter::HandleLeanRightCompleted);
+
+	// Tek basışlık eylemler.
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Crouch), ETriggerEvent::Started, this, &AEGECharacter::HandleCrouch);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Prone), ETriggerEvent::Started, this, &AEGECharacter::HandleProne);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Interact), ETriggerEvent::Started, this, &AEGECharacter::HandleInteract);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Kick), ETriggerEvent::Started, this, &AEGECharacter::HandleKick);
+
+	// Fare tekerleği: her çentikte bir değer gelir.
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Adjust), ETriggerEvent::Triggered, this, &AEGECharacter::HandleAdjust);
 }
 
 void AEGECharacter::HandleMove(const FInputActionValue& Value)
@@ -117,4 +197,97 @@ void AEGECharacter::HandleLook(const FInputActionValue& Value)
 
 	AddControllerYawInput(Axis.X);
 	AddControllerPitchInput(Axis.Y);
+}
+
+void AEGECharacter::HandleSprintStarted(const FInputActionValue& Value)
+{
+	if (UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		Movement->SetWantsSprint(true);
+	}
+}
+
+void AEGECharacter::HandleSprintCompleted(const FInputActionValue& Value)
+{
+	if (UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		Movement->SetWantsSprint(false);
+	}
+}
+
+void AEGECharacter::HandleSlowWalkStarted(const FInputActionValue& Value)
+{
+	if (UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		Movement->SetWantsSlowWalk(true);
+	}
+}
+
+void AEGECharacter::HandleSlowWalkCompleted(const FInputActionValue& Value)
+{
+	if (UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		Movement->SetWantsSlowWalk(false);
+	}
+}
+
+void AEGECharacter::HandleCrouch(const FInputActionValue& Value)
+{
+	if (UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		Movement->ToggleCrouch();
+	}
+}
+
+void AEGECharacter::HandleProne(const FInputActionValue& Value)
+{
+	if (UEGECharacterMovementComponent* Movement = GetEGEMovement())
+	{
+		Movement->ToggleProne();
+	}
+}
+
+void AEGECharacter::UpdateLeanInput()
+{
+	// İki tuş birden basılıysa eğilme yok.
+	Lean->SetLeanInput((bLeanRightHeld ? 1.0f : 0.0f) - (bLeanLeftHeld ? 1.0f : 0.0f));
+}
+
+void AEGECharacter::HandleLeanLeftStarted(const FInputActionValue& Value)
+{
+	bLeanLeftHeld = true;
+	UpdateLeanInput();
+}
+
+void AEGECharacter::HandleLeanLeftCompleted(const FInputActionValue& Value)
+{
+	bLeanLeftHeld = false;
+	UpdateLeanInput();
+}
+
+void AEGECharacter::HandleLeanRightStarted(const FInputActionValue& Value)
+{
+	bLeanRightHeld = true;
+	UpdateLeanInput();
+}
+
+void AEGECharacter::HandleLeanRightCompleted(const FInputActionValue& Value)
+{
+	bLeanRightHeld = false;
+	UpdateLeanInput();
+}
+
+void AEGECharacter::HandleInteract(const FInputActionValue& Value)
+{
+	Interaction->Interact();
+}
+
+void AEGECharacter::HandleKick(const FInputActionValue& Value)
+{
+	Interaction->Kick();
+}
+
+void AEGECharacter::HandleAdjust(const FInputActionValue& Value)
+{
+	Interaction->Adjust(Value.Get<float>());
 }

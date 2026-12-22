@@ -5,9 +5,11 @@ EGE Bodycam - kodla uretilen tum asset'leri tek editor oturumunda uretir.
 Calistirma (Tools/Bootstrap.ps1 bunu kendisi yapar):
     UnrealEditor-Cmd.exe <proje>.uproject -ExecutePythonScript="<repo>/Tools/Editor/build_content.py" -unattended -nosplash -nullrhi
 
-Her adim kendi modulundedir ve var olan asset'e dokunmaz; bu yuzden betik tekrar tekrar
-calistirilabilir. Yeni bir uretici eklemek icin: modulu bu klasore koy, build() islevi yaz,
-asagidaki STEPS listesine ekle ve Tools/Bootstrap.ps1 icindeki beklenen asset listesini guncelle.
+Her adim kendi modulundedir ve yalnizca eksik olani uretir (harita ureticileri eksik aktorleri
+ekler); bu yuzden betik tekrar tekrar calistirilabilir. Bootstrap, bu klasordeki betikler
+degistiginde ya da beklenen bir asset eksik oldugunda betigi yeniden calistirir.
+Yeni bir uretici eklemek icin: modulu bu klasore koy, build() islevi yaz, asagidaki STEPS
+listesine ekle ve Tools/Bootstrap.ps1 icindeki beklenen asset listesini guncelle.
 
 Sonuc, log'a "[EGE build_content] SONUC: ..." satiri olarak yazilir; Bootstrap bunu okur.
 """

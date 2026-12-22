@@ -9,6 +9,9 @@
 class UCameraComponent;
 class UEGEBodycamComponent;
 class UEGECameraMotionComponent;
+class UEGECharacterMovementComponent;
+class UEGEInteractionComponent;
+class UEGELeanComponent;
 class UInputComponent;
 struct FInputActionValue;
 
@@ -17,7 +20,7 @@ struct FInputActionValue;
  *
  *   Faz 1 - yürüme ve bakış (Enhanced Input).
  *   Faz 2 - gövde kamerası: lens, pozlama, prosedürel sarsıntı; gövde mesh'i ayarlardan yüklenir.
- *   Faz 3 - ağırlıklı hareket, çömelme/yatma, kademeli eğilme.
+ *   Faz 3 - ağırlıklı hareket, çömelme/yatma, kademeli eğilme, etkileşim ve tekme.
  *   Faz 4 - serbest nişan ve silah.
  */
 UCLASS()
@@ -26,11 +29,18 @@ class EGEBODYCAM_API AEGECharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	AEGECharacter();
+	explicit AEGECharacter(const FObjectInitializer& ObjectInitializer);
+
+	virtual void Tick(float DeltaSeconds) override;
 
 	UCameraComponent* GetBodycamCamera() const { return BodycamCamera; }
 	UEGEBodycamComponent* GetBodycam() const { return Bodycam; }
 	UEGECameraMotionComponent* GetCameraMotion() const { return CameraMotion; }
+	UEGELeanComponent* GetLean() const { return Lean; }
+	UEGEInteractionComponent* GetInteraction() const { return Interaction; }
+
+	/** Karakterin hareket bileşeni, EGE türüyle. */
+	UEGECharacterMovementComponent* GetEGEMovement() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -39,8 +49,26 @@ protected:
 	/** Project Settings > Game > EGE Bodycam > Body altında seçilen gövde mesh'ini yükler ve yerleştirir. */
 	void ApplyBodyMeshFromSettings();
 
+	/** Duruş değişince kamerayı ve gövde mesh'ini kapsülün yeni yüksekliğine göre yerleştirir. */
+	void UpdateStanceVisuals();
+
 	void HandleMove(const FInputActionValue& Value);
 	void HandleLook(const FInputActionValue& Value);
+	void HandleSprintStarted(const FInputActionValue& Value);
+	void HandleSprintCompleted(const FInputActionValue& Value);
+	void HandleSlowWalkStarted(const FInputActionValue& Value);
+	void HandleSlowWalkCompleted(const FInputActionValue& Value);
+	void HandleCrouch(const FInputActionValue& Value);
+	void HandleProne(const FInputActionValue& Value);
+	void HandleLeanLeftStarted(const FInputActionValue& Value);
+	void HandleLeanLeftCompleted(const FInputActionValue& Value);
+	void HandleLeanRightStarted(const FInputActionValue& Value);
+	void HandleLeanRightCompleted(const FInputActionValue& Value);
+	void HandleInteract(const FInputActionValue& Value);
+	void HandleKick(const FInputActionValue& Value);
+	void HandleAdjust(const FInputActionValue& Value);
+
+	void UpdateLeanInput();
 
 	/** Göğüs hizasındaki kamera. Gövde mesh'i varsa oyun başında bodycam_socket'e taşınır. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Camera")
@@ -53,4 +81,19 @@ protected:
 	/** Lens, pozlama ve soket bağlantısı. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Camera")
 	TObjectPtr<UEGEBodycamComponent> Bodycam;
+
+	/** Q/E ile kademeli eğilme. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Movement")
+	TObjectPtr<UEGELeanComponent> Lean;
+
+	/** Kapı ve diğer nesnelerle etkileşim, tekme. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Interaction")
+	TObjectPtr<UEGEInteractionComponent> Interaction;
+
+private:
+	bool bLeanLeftHeld = false;
+	bool bLeanRightHeld = false;
+
+	/** Gövde mesh'inin ayakta duruştaki yerel Z konumu; duruş değişince buna göre kaydırılır. */
+	float MeshStandingZ = 0.0f;
 };

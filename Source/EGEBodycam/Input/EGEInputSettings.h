@@ -34,6 +34,42 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Movement")
 	FKey MoveRightKey = EKeys::D;
 
+	/** Basılı tutulur: kısa mesafe koşu. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	FKey SprintKey = EKeys::LeftShift;
+
+	/** Basılı tutulur: yavaş, sessiz yürüyüş. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	FKey SlowWalkKey = EKeys::LeftAlt;
+
+	/** Tek basış: ayakta <-> çömelmiş. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	FKey CrouchKey = EKeys::LeftControl;
+
+	/** Tek basış: yüzüstü <-> ayakta. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	FKey ProneKey = EKeys::Z;
+
+	/** Basılı tutuldukça sola eğilme artar. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	FKey LeanLeftKey = EKeys::Q;
+
+	/** Basılı tutuldukça sağa eğilme artar. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Movement")
+	FKey LeanRightKey = EKeys::E;
+
+	/** Tek basış: bakılan nesneyle etkileşim (kapıyı itmek). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Interaction")
+	FKey InteractKey = EKeys::F;
+
+	/** Tek basış: tekme (kapı kırma). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Interaction")
+	FKey KickKey = EKeys::SpaceBar;
+
+	/** İnce ayar ekseni (kapıyı santim santim aralamak). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Interaction")
+	FKey AdjustAxisKey = EKeys::MouseWheelAxis;
+
 	/** Fare hassasiyeti çarpanı (X = yatay, Y = dikey). 1.0, Unreal şablonlarındaki varsayılan hızdır. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.05", ClampMax = "10.0"))
 	FVector2D LookSensitivity = FVector2D(1.0, 1.0);

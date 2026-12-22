@@ -119,6 +119,12 @@ void UEGEBodycamComponent::SetupLensMaterial()
 	UE_LOG(LogEGE, Log, TEXT("[Bodycam] Lens material applied: %s"), *BaseMaterial->GetName());
 }
 
+void UEGEBodycamComponent::SetPoseOffset(const FVector Location, const FRotator Rotation)
+{
+	PoseLocation = Location;
+	PoseRotation = Rotation;
+}
+
 void UEGEBodycamComponent::ApplySettings()
 {
 	if (Camera == nullptr)
@@ -194,11 +200,13 @@ void UEGEBodycamComponent::TickComponent(const float DeltaTime, const ELevelTick
 		return;
 	}
 
-	// Kamera dönüşünü denetleyiciden alır; sarsıntı onun üstüne kamera yerel uzayında eklenir.
-	Camera->ClearAdditiveOffset();
+	// Kamera dönüşünü denetleyiciden alır. Önce duruş kayması (eğilme), onun yerel uzayında da sarsıntı eklenir.
+	FTransform Offset(PoseRotation, PoseLocation);
 	if (bApplyMotion && Motion != nullptr)
 	{
-		const FTransform Offset(Motion->GetRotationOffset(), Motion->GetLocationOffset());
-		Camera->AddAdditiveOffset(Offset, 0.0f);
+		Offset = FTransform(Motion->GetRotationOffset(), Motion->GetLocationOffset()) * Offset;
 	}
+
+	Camera->ClearAdditiveOffset();
+	Camera->AddAdditiveOffset(Offset, 0.0f);
 }
