@@ -12,6 +12,7 @@ class UEGECameraMotionComponent;
 class UEGECharacterMovementComponent;
 class UEGEInteractionComponent;
 class UEGELeanComponent;
+class UEGEWeaponComponent;
 class UInputComponent;
 struct FInputActionValue;
 
@@ -21,7 +22,7 @@ struct FInputActionValue;
  *   Faz 1 - yürüme ve bakış (Enhanced Input).
  *   Faz 2 - gövde kamerası: lens, pozlama, prosedürel sarsıntı; gövde mesh'i ayarlardan yüklenir.
  *   Faz 3 - ağırlıklı hareket, çömelme/yatma, kademeli eğilme, etkileşim ve tekme.
- *   Faz 4 - serbest nişan ve silah.
+ *   Faz 4 - serbest nişan, silah, şarjör, fener ve lazer.
  */
 UCLASS()
 class EGEBODYCAM_API AEGECharacter : public ACharacter
@@ -38,6 +39,7 @@ public:
 	UEGECameraMotionComponent* GetCameraMotion() const { return CameraMotion; }
 	UEGELeanComponent* GetLean() const { return Lean; }
 	UEGEInteractionComponent* GetInteraction() const { return Interaction; }
+	UEGEWeaponComponent* GetWeapon() const { return Weapon; }
 
 	/** Karakterin hareket bileşeni, EGE türüyle. */
 	UEGECharacterMovementComponent* GetEGEMovement() const;
@@ -67,6 +69,16 @@ protected:
 	void HandleInteract(const FInputActionValue& Value);
 	void HandleKick(const FInputActionValue& Value);
 	void HandleAdjust(const FInputActionValue& Value);
+	void HandleFireStarted(const FInputActionValue& Value);
+	void HandleFireCompleted(const FInputActionValue& Value);
+	void HandleAimStarted(const FInputActionValue& Value);
+	void HandleAimCompleted(const FInputActionValue& Value);
+	void HandleReloadStarted(const FInputActionValue& Value);
+	void HandleReloadCompleted(const FInputActionValue& Value);
+	void HandleLowReady(const FInputActionValue& Value);
+	void HandleFireMode(const FInputActionValue& Value);
+	void HandleFlashlight(const FInputActionValue& Value);
+	void HandleLaser(const FInputActionValue& Value);
 
 	void UpdateLeanInput();
 
@@ -89,6 +101,10 @@ protected:
 	/** Kapı ve diğer nesnelerle etkileşim, tekme. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Interaction")
 	TObjectPtr<UEGEInteractionComponent> Interaction;
+
+	/** Silah: serbest nişan, atış, şarjör, fener, lazer. Gövde kamerasına bağlıdır. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "EGE|Weapon")
+	TObjectPtr<UEGEWeaponComponent> Weapon;
 
 private:
 	bool bLeanLeftHeld = false;

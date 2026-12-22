@@ -10,6 +10,7 @@
 #include "Interaction/EGEInteractionComponent.h"
 #include "Movement/EGECharacterMovementComponent.h"
 #include "Movement/EGELeanComponent.h"
+#include "Weapons/EGEWeaponComponent.h"
 
 #include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
@@ -43,6 +44,9 @@ AEGECharacter::AEGECharacter(const FObjectInitializer& ObjectInitializer)
 	Bodycam = CreateDefaultSubobject<UEGEBodycamComponent>(TEXT("Bodycam"));
 	Lean = CreateDefaultSubobject<UEGELeanComponent>(TEXT("Lean"));
 	Interaction = CreateDefaultSubobject<UEGEInteractionComponent>(TEXT("Interaction"));
+
+	Weapon = CreateDefaultSubobject<UEGEWeaponComponent>(TEXT("Weapon"));
+	Weapon->SetupAttachment(BodycamCamera);
 
 	// Gövde yalnızca yatay bakışı izler; dikey bakış kamerada kalır.
 	bUseControllerRotationPitch = false;
@@ -173,6 +177,18 @@ void AEGECharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompon
 
 	// Fare tekerleği: her çentikte bir değer gelir.
 	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Adjust), ETriggerEvent::Triggered, this, &AEGECharacter::HandleAdjust);
+
+	// Silah.
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Fire), ETriggerEvent::Started, this, &AEGECharacter::HandleFireStarted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Fire), ETriggerEvent::Completed, this, &AEGECharacter::HandleFireCompleted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Aim), ETriggerEvent::Started, this, &AEGECharacter::HandleAimStarted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Aim), ETriggerEvent::Completed, this, &AEGECharacter::HandleAimCompleted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Reload), ETriggerEvent::Started, this, &AEGECharacter::HandleReloadStarted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Reload), ETriggerEvent::Completed, this, &AEGECharacter::HandleReloadCompleted);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::LowReady), ETriggerEvent::Started, this, &AEGECharacter::HandleLowReady);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::FireMode), ETriggerEvent::Started, this, &AEGECharacter::HandleFireMode);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Flashlight), ETriggerEvent::Started, this, &AEGECharacter::HandleFlashlight);
+	EnhancedInput->BindAction(InputSet->GetAction(EGEInputActions::Laser), ETriggerEvent::Started, this, &AEGECharacter::HandleLaser);
 }
 
 void AEGECharacter::HandleMove(const FInputActionValue& Value)
@@ -193,10 +209,11 @@ void AEGECharacter::HandleMove(const FInputActionValue& Value)
 
 void AEGECharacter::HandleLook(const FInputActionValue& Value)
 {
-	const FVector2D Axis = Value.Get<FVector2D>();
+	// Bakış önce silahı döndürür (serbest nişan); serbest alanın dışına taşan bölüm kamerayı döndürür.
+	const FVector2D Axis = Weapon->ConsumeLookInput(Value.Get<FVector2D>());
 
-	AddControllerYawInput(Axis.X);
-	AddControllerPitchInput(Axis.Y);
+	AddControllerYawInput(static_cast<float>(Axis.X));
+	AddControllerPitchInput(static_cast<float>(Axis.Y));
 }
 
 void AEGECharacter::HandleSprintStarted(const FInputActionValue& Value)
@@ -290,4 +307,54 @@ void AEGECharacter::HandleKick(const FInputActionValue& Value)
 void AEGECharacter::HandleAdjust(const FInputActionValue& Value)
 {
 	Interaction->Adjust(Value.Get<float>());
+}
+
+void AEGECharacter::HandleFireStarted(const FInputActionValue& Value)
+{
+	Weapon->SetTriggerHeld(true);
+}
+
+void AEGECharacter::HandleFireCompleted(const FInputActionValue& Value)
+{
+	Weapon->SetTriggerHeld(false);
+}
+
+void AEGECharacter::HandleAimStarted(const FInputActionValue& Value)
+{
+	Weapon->SetAimHeld(true);
+}
+
+void AEGECharacter::HandleAimCompleted(const FInputActionValue& Value)
+{
+	Weapon->SetAimHeld(false);
+}
+
+void AEGECharacter::HandleReloadStarted(const FInputActionValue& Value)
+{
+	Weapon->ReloadPressed();
+}
+
+void AEGECharacter::HandleReloadCompleted(const FInputActionValue& Value)
+{
+	Weapon->ReloadReleased();
+}
+
+void AEGECharacter::HandleLowReady(const FInputActionValue& Value)
+{
+	Weapon->ToggleLowReady();
+}
+
+void AEGECharacter::HandleFireMode(const FInputActionValue& Value)
+{
+	Weapon->CycleFireMode();
+}
+
+void AEGECharacter::HandleFlashlight(const FInputActionValue& Value)
+{
+	Weapon->ToggleFlashlight();
+}
+
+void AEGECharacter::HandleLaser(const FInputActionValue& Value)
+{
+	Weapon->ToggleLaser();
 }

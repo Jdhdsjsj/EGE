@@ -32,8 +32,8 @@ public class EGEBodycam : ModuleRules
 			"Slate",               // Faz 2: diegetik REC arayüzü
 			"SlateCore",
 			"UMG",
-			"AnimGraphRuntime",    // Faz 4: prosedürel silah kinematiği (AnimInstance düğümleri)
-			"Niagara",             // Faz 4: namlu alevi, isabet, sekme efektleri
+			"AnimGraphRuntime",    // İskeletli gövde ve silah mesh'leri eklendiğinde: AnimInstance düğümleri (şimdilik kullanılmıyor)
+			"Niagara",             // Efekt asset'leri eklendiğinde: namlu alevi, isabet, sekme (şimdilik kullanılmıyor)
 			"AIModule",            // Faz 6: Behavior Tree, Blackboard, EQS, AI Perception
 			"GameplayTasks",       // Faz 6: BT görevlerinin altyapısı
 			"NavigationSystem",    // Faz 6: yol bulma

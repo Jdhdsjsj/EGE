@@ -24,6 +24,13 @@ namespace EGEInputActions
 	EGEBODYCAM_API extern const FName Interact;
 	EGEBODYCAM_API extern const FName Kick;
 	EGEBODYCAM_API extern const FName Adjust;
+	EGEBODYCAM_API extern const FName Fire;
+	EGEBODYCAM_API extern const FName Aim;
+	EGEBODYCAM_API extern const FName Reload;
+	EGEBODYCAM_API extern const FName LowReady;
+	EGEBODYCAM_API extern const FName FireMode;
+	EGEBODYCAM_API extern const FName Flashlight;
+	EGEBODYCAM_API extern const FName Laser;
 }
 
 /**

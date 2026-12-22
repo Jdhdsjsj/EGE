@@ -11,6 +11,7 @@ Uretilen sahne:
     - Odanin girisinde fiziksel bir kapi (Faz 3)
     - Acik alanda, kasasi icinde kilitli bir kapi (tekme testi icin, Faz 3)
     - Alcak tavanli bir gecit (comelme ve ayaga kalkma denetimi icin, Faz 3)
+    - Atis alani: farkli yuzey turlerinde dort levha ve arkalarinda beton duvar (delme testi icin, Faz 4)
     - Gunes, gokyuzu, hacimsel sis ve bulut, sinirsiz post-process hacmi
     - Sis icinde huzmesi gorunen bir spot isik
     - PlayerStart
@@ -28,6 +29,13 @@ import unreal
 MAP_PATH = "/Game/EGE/Maps/Dev/L_Dev_Sandbox"
 CUBE_MESH_PATH = "/Engine/BasicShapes/Cube"   # 100 x 100 x 100 cm
 DOOR_CLASS_PATH = "/Script/EGEBodycam.EGEDoor"
+BLOCK_CLASS_PATH = "/Script/EGEBodycam.EGESurfaceBlock"
+
+# Fiziksel yuzey turleri: Config/DefaultEngine.ini ve Source/EGEBodycam/Core/EGECollision.h ile ayni siradadir.
+SURFACE_CONCRETE = 1
+SURFACE_DRYWALL = 2
+SURFACE_WOOD = 3
+SURFACE_METAL_THIN = 4
 
 # Olculer santimetre cinsindendir.
 FLOOR_SIZE = 4000.0
@@ -52,6 +60,20 @@ CRAWL_LENGTH = 300.0
 CRAWL_WIDTH = 160.0
 CRAWL_CLEARANCE = 130.0
 CRAWL_SLAB_THICKNESS = 10.0
+
+# Atis alani: PlayerStart'in arkasinda (-X). Levhalar yan yana, arkalarinda beton duvar.
+RANGE_PANEL_X = -1400.0
+RANGE_BACKSTOP_X = -1700.0
+RANGE_PANEL_WIDTH = 150.0
+RANGE_PANEL_HEIGHT = 200.0
+RANGE_PANEL_SPACING = 200.0
+# (etiket, yuzey turu, kalinlik cm)
+RANGE_PANELS = [
+    ("Range_Panel_Drywall", SURFACE_DRYWALL, 12.0),
+    ("Range_Panel_Wood", SURFACE_WOOD, 5.0),
+    ("Range_Panel_MetalThin", SURFACE_METAL_THIN, 2.0),
+    ("Range_Panel_Concrete", SURFACE_CONCRETE, 20.0),
+]
 
 SUN_INTENSITY_LUX = 6.0          # Kapali, gri gun
 SUN_ROTATION = unreal.Rotator(0.0, -38.0, 135.0)   # (roll, pitch, yaw)
@@ -107,6 +129,39 @@ def spawn_box(actor_subsystem, cube_mesh, label, center, size):
     component.set_static_mesh(cube_mesh)
     actor.set_actor_scale3d(unreal.Vector(size.x / 100.0, size.y / 100.0, size.z / 100.0))
     return actor
+
+
+def spawn_surface_block(actor_subsystem, label, center, size, surface_index):
+    """Yuzey turu tasiyan kutu (AEGESurfaceBlock). Mermi bu turun delme ve sekme degerleriyle karsilasir."""
+    block_class = unreal.load_class(None, BLOCK_CLASS_PATH)
+    if block_class is None:
+        raise RuntimeError("blok sinifi yuklenemedi (proje derlendi mi?): " + BLOCK_CLASS_PATH)
+
+    actor = spawn(actor_subsystem, block_class, label, center)
+    if actor is None:
+        return None
+    set_property(actor, "block_size", size)
+    surface = getattr(unreal.PhysicalSurface, "SURFACE_TYPE%d" % surface_index, None)
+    if surface is None:
+        warn("yuzey turu bulunamadi: SURFACE_TYPE%d (%s)" % (surface_index, label))
+    else:
+        set_property(actor, "surface", surface)
+    return actor
+
+
+def build_range(actor_subsystem):
+    """Delme testi: dort levha ve arkalarinda mermiyi durduran beton duvar."""
+    count = len(RANGE_PANELS)
+    first_y = -RANGE_PANEL_SPACING * (count - 1) / 2.0
+    for index, (label, surface_index, thickness) in enumerate(RANGE_PANELS):
+        spawn_surface_block(actor_subsystem, label,
+                            unreal.Vector(RANGE_PANEL_X, first_y + index * RANGE_PANEL_SPACING, RANGE_PANEL_HEIGHT / 2.0),
+                            unreal.Vector(thickness, RANGE_PANEL_WIDTH, RANGE_PANEL_HEIGHT), surface_index)
+
+    backstop_width = RANGE_PANEL_SPACING * (count + 1)
+    spawn_surface_block(actor_subsystem, "Range_Backstop",
+                        unreal.Vector(RANGE_BACKSTOP_X, 0.0, WALL_HEIGHT / 2.0),
+                        unreal.Vector(WALL_THICKNESS, backstop_width, WALL_HEIGHT), SURFACE_CONCRETE)
 
 
 def spawn_door(actor_subsystem, label, hinge_location, width, locked):
@@ -278,6 +333,7 @@ def build_map():
     build_room(actor_subsystem, cube_mesh)
     build_doors(actor_subsystem, cube_mesh)
     build_crawl_space(actor_subsystem, cube_mesh)
+    build_range(actor_subsystem)
     build_lighting(actor_subsystem)
 
     spawn(actor_subsystem, unreal.PlayerStart, "PlayerStart",

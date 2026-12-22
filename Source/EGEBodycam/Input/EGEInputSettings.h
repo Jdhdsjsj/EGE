@@ -70,6 +70,34 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Interaction")
 	FKey AdjustAxisKey = EKeys::MouseWheelAxis;
 
+	/** Basılı tutulur: ateş. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FKey FireKey = EKeys::LeftMouseButton;
+
+	/** Basılı tutulur: gez-arpacıktan nişan. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FKey AimKey = EKeys::RightMouseButton;
+
+	/** Kısa basış: taktik şarjör değişimi. Çift basış: hızlı değişim. Basılı tutma: şarjör kontrolü. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FKey ReloadKey = EKeys::R;
+
+	/** Tek basış: silahı indir / kaldır (alçak hazır). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FKey LowReadyKey = EKeys::X;
+
+	/** Tek basış: atış seçici (emniyet, tek, seri). */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FKey FireModeKey = EKeys::B;
+
+	/** Tek basış: taktik fener. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FKey FlashlightKey = EKeys::T;
+
+	/** Tek basış: lazer işaretleyici. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
+	FKey LaserKey = EKeys::L;
+
 	/** Fare hassasiyeti çarpanı (X = yatay, Y = dikey). 1.0, Unreal şablonlarındaki varsayılan hızdır. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.05", ClampMax = "10.0"))
 	FVector2D LookSensitivity = FVector2D(1.0, 1.0);

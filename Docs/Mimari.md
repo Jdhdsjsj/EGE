@@ -24,14 +24,17 @@ EGE/
 │     ├─ Core/                       [Faz 1] GameMode, GameInstance, PlayerController,
 │     │                                       trace kanalı + yüzey sabitleri, yapılandırma denetimi
 │     │                              [Faz 3] Gürültü alt sistemi (yapay zekâ işitmesi + ses için tek kaynak)
+│     │                              [Faz 4] Motorla gelen yer tutucu mesh yolları
 │     ├─ Input/                      [Faz 1] Girdi ayarları, C++ ile üretilen Input Action + Mapping Context
 │     ├─ Character/                  [Faz 1 → 3] Oyuncu karakteri
 │     ├─ Camera/                     [Faz 2] Bodycam bileşeni, prosedürel sarsıntı, pozlama sürücüsü
 │     ├─ UI/                         [Faz 2] Diegetik REC arayüzü
 │     ├─ Movement/                   [Faz 3] Ağırlıklı hareket, duruşlar, dayanıklılık, eğilme
 │     ├─ Interaction/                [Faz 3] Etkileşim arayüzü ve bileşeni, fiziksel kapı
-│     ├─ Weapons/                    [Faz 4] Serbest nişan, silah kinematiği, şarjör, fener, lazer
-│     ├─ Ballistics/                 [Faz 4] Fiziksel mermi, delme, sekme
+│     ├─ Weapons/                    [Faz 4] Silah bileşeni (serbest nişan, kinematik, şarjör, fener, lazer),
+│     │                                       silah verisi (Data Asset), kovan
+│     ├─ Ballistics/                 [Faz 4] Mermi alt sistemi, yüzey tablosu, delme, sekme, hedef arayüzü
+│     ├─ Environment/                [Faz 4] Yüzey türü taşıyan yapı bloğu (gri kutu haritalar)
 │     ├─ Health/                     [Faz 5] Bölgesel hasar, yelek, kanama, bastırılma
 │     ├─ AI/                         [Faz 6] Denetleyici, algı, BT görevleri, EQS üreteçleri
 │     ├─ Audio/                      [Faz 6] Akustik bölgeler, mermi ıslığı, yüzey sesleri

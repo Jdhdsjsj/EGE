@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/EGECollision.h"
 #include "Core/EGENoiseSubsystem.h"
 #include "GameFramework/Actor.h"
 #include "Interaction/EGEInteractable.h"
@@ -37,6 +38,11 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 
+protected:
+	virtual void BeginPlay() override;
+
+public:
+
 	// IEGEInteractable
 	virtual void Interact(AActor* InstigatorActor) override;
 	virtual void AdjustInteraction(AActor* InstigatorActor, float Steps) override;
@@ -65,6 +71,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door|Size", meta = (ClampMin = "1.0", Units = "cm"))
 	float DoorThickness = 5.0f;
+
+	/** Kanadın balistik yüzey türü: mermi bu türün delme ve sekme değerleriyle karşılaşır. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door|Size")
+	TEnumAsByte<EPhysicalSurface> PanelSurface = EGESurface::Wood;
 
 	// --- Hareket ---
 

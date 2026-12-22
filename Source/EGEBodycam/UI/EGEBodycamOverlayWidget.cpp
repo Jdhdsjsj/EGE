@@ -3,6 +3,8 @@
 #include "UI/EGEBodycamOverlayWidget.h"
 
 #include "Camera/EGEBodycamSettings.h"
+#include "Weapons/EGEWeaponComponent.h"
+#include "Weapons/EGEWeaponSettings.h"
 
 #include "Blueprint/WidgetTree.h"
 #include "Components/CanvasPanel.h"
@@ -12,6 +14,8 @@
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
 #include "Misc/DateTime.h"
 #include "Styling/CoreStyle.h"
 
@@ -36,6 +40,31 @@ namespace
 
 	const FAnchors TopRightAnchor(1.0f, 0.0f, 1.0f, 0.0f);
 	const FVector2D TopRightAlignment(1.0, 0.0);
+
+	const FAnchors BottomCenterAnchor(0.5f, 1.0f, 0.5f, 1.0f);
+	const FVector2D BottomCenterAlignment(0.5, 1.0);
+
+	// Şarjör kontrolü yazısının ekranın alt kenarından uzaklığı, damga kenar boşluğunun katı olarak.
+	constexpr float MagazineCheckMarginScale = 3.0f;
+
+	const TCHAR* GetMagazineEstimateText(const EEGEMagazineEstimate Estimate)
+	{
+		switch (Estimate)
+		{
+		case EEGEMagazineEstimate::Empty:
+			return TEXT("MAG: EMPTY");
+		case EEGEMagazineEstimate::NearlyEmpty:
+			return TEXT("MAG: NEARLY EMPTY");
+		case EEGEMagazineEstimate::Low:
+			return TEXT("MAG: LOW");
+		case EEGEMagazineEstimate::Half:
+			return TEXT("MAG: ABOUT HALF");
+		case EEGEMagazineEstimate::NearlyFull:
+			return TEXT("MAG: NEARLY FULL");
+		default:
+			return TEXT("MAG: FULL");
+		}
+	}
 }
 
 TSharedRef<SWidget> UEGEBodycamOverlayWidget::RebuildWidget()
@@ -108,6 +137,15 @@ void UEGEBodycamOverlayWidget::BuildWidgetTree()
 	UTextBlock* CameraText = CreateLine(TEXT("CameraId"), Settings->OverlayTextColor);
 	CameraText->SetText(FText::FromString(Settings->CameraId));
 	Stack->AddChildToVerticalBox(CameraText)->SetHorizontalAlignment(HAlign_Right);
+
+	// Şarjör kontrolünün sonucu: yalnızca kontrolden sonra kısa süre görünür.
+	MagazineCheckText = CreateLine(TEXT("MagazineCheck"), Settings->OverlayTextColor);
+	MagazineCheckText->SetVisibility(ESlateVisibility::Collapsed);
+	UCanvasPanelSlot* MagazineSlot = Root->AddChildToCanvas(MagazineCheckText);
+	MagazineSlot->SetAnchors(BottomCenterAnchor);
+	MagazineSlot->SetAlignment(BottomCenterAlignment);
+	MagazineSlot->SetPosition(FVector2D(0.0, -Settings->OverlayMargin * MagazineCheckMarginScale));
+	MagazineSlot->SetAutoSize(true);
 }
 
 void UEGEBodycamOverlayWidget::NativeConstruct()
@@ -139,6 +177,37 @@ void UEGEBodycamOverlayWidget::NativeTick(const FGeometry& MyGeometry, const flo
 
 	RefreshTimestamp();
 	RefreshBattery();
+	RefreshMagazineCheck();
+}
+
+void UEGEBodycamOverlayWidget::RefreshMagazineCheck()
+{
+	if (MagazineCheckText == nullptr)
+	{
+		return;
+	}
+
+	const UEGEWeaponSettings* Settings = GetDefault<UEGEWeaponSettings>();
+	const APawn* Pawn = GetOwningPlayerPawn();
+	const UEGEWeaponComponent* Weapon = Pawn != nullptr ? Pawn->FindComponentByClass<UEGEWeaponComponent>() : nullptr;
+	const UWorld* World = GetWorld();
+
+	const double CheckTime = Weapon != nullptr ? Weapon->GetLastMagazineCheckTime() : -1.0;
+	const bool bShow = Settings->bShowMagazineCheckText && World != nullptr && CheckTime >= 0.0
+		&& World->GetTimeSeconds() - CheckTime < Settings->MagazineCheckTextDuration;
+
+	if (!bShow)
+	{
+		MagazineCheckText->SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+
+	if (CheckTime != ShownMagazineCheckTime)
+	{
+		ShownMagazineCheckTime = CheckTime;
+		MagazineCheckText->SetText(FText::FromString(GetMagazineEstimateText(Weapon->GetLastMagazineEstimate())));
+	}
+	MagazineCheckText->SetVisibility(ESlateVisibility::HitTestInvisible);
 }
 
 void UEGEBodycamOverlayWidget::RefreshTimestamp()

@@ -22,6 +22,13 @@ namespace EGEInputActions
 	const FName Interact(TEXT("IA_Interact"));
 	const FName Kick(TEXT("IA_Kick"));
 	const FName Adjust(TEXT("IA_Adjust"));
+	const FName Fire(TEXT("IA_Fire"));
+	const FName Aim(TEXT("IA_Aim"));
+	const FName Reload(TEXT("IA_Reload"));
+	const FName LowReady(TEXT("IA_LowReady"));
+	const FName FireMode(TEXT("IA_FireMode"));
+	const FName Flashlight(TEXT("IA_Flashlight"));
+	const FName Laser(TEXT("IA_Laser"));
 }
 
 namespace
@@ -108,6 +115,13 @@ void UEGEInputSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	AddKeyAction(EGEInputActions::Interact, Settings->InteractKey, /*bAxis*/ false);
 	AddKeyAction(EGEInputActions::Kick, Settings->KickKey, /*bAxis*/ false);
 	AddKeyAction(EGEInputActions::Adjust, Settings->AdjustAxisKey, /*bAxis*/ true);
+	AddKeyAction(EGEInputActions::Fire, Settings->FireKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Aim, Settings->AimKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Reload, Settings->ReloadKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::LowReady, Settings->LowReadyKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::FireMode, Settings->FireModeKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Flashlight, Settings->FlashlightKey, /*bAxis*/ false);
+	AddKeyAction(EGEInputActions::Laser, Settings->LaserKey, /*bAxis*/ false);
 
 	UE_LOG(LogEGE, Log, TEXT("[Input] IMC_Default built in C++ (%d actions)."), Actions.Num() + 2);
 }

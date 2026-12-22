@@ -120,6 +120,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "EGE|Bodycam")
 	void SetPoseOffset(FVector Location, FRotator Rotation);
 
+	/** Geçerli duruş kayması; silah da gövdeyle birlikte kaysın diye aynı dönüşümü kullanır. */
+	FTransform GetPoseOffset() const { return FTransform(PoseRotation, PoseLocation); }
+
 	/** Ayar yapıları çalışma anında değiştirildiyse kameraya ve lens materyaline yeniden uygular. */
 	UFUNCTION(BlueprintCallable, Category = "EGE|Bodycam")
 	void ApplySettings();

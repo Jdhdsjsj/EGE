@@ -2,8 +2,10 @@
 
 #include "Interaction/EGEDoor.h"
 
+#include "Ballistics/EGEProjectileSubsystem.h"
 #include "Camera/EGECameraMotionComponent.h"
 #include "Core/EGECollision.h"
+#include "Core/EGEEngineAssets.h"
 
 #include "CollisionQueryParams.h"
 #include "CollisionShape.h"
@@ -18,9 +20,6 @@
 
 namespace
 {
-	// Motorun /Engine/BasicShapes/Cube mesh'inin kenar uzunluğu (cm).
-	constexpr float EngineCubeSize = 100.0f;
-
 	// Kapı bu açısal hızın altına düşünce durmuş sayılır (derece/saniye).
 	constexpr float RestSpeed = 1.0f;
 
@@ -49,13 +48,25 @@ AEGEDoor::AEGEDoor()
 	Panel->SetCollisionResponseToChannel(EGECollision::Projectile, ECR_Block);
 	Panel->SetCollisionResponseToChannel(EGECollision::WeaponClearance, ECR_Block);
 
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(EGEEngineAssets::CubeMesh);
 	if (CubeMesh.Succeeded())
 	{
 		Panel->SetStaticMesh(CubeMesh.Object);
 	}
 
 	ApplyPanelSize();
+}
+
+void AEGEDoor::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Kanat bir asset'e bağlı olmadığı için fiziksel materyali çalışma anında atanır.
+	const UWorld* World = GetWorld();
+	if (UEGEProjectileSubsystem* Projectiles = World != nullptr ? World->GetSubsystem<UEGEProjectileSubsystem>() : nullptr)
+	{
+		Panel->SetPhysMaterialOverride(Projectiles->GetSurfaceMaterial(PanelSurface.GetValue()));
+	}
 }
 
 void AEGEDoor::OnConstruction(const FTransform& Transform)
@@ -70,7 +81,7 @@ void AEGEDoor::ApplyPanelSize()
 {
 	// Kanat menteşeden +Y yönüne uzanır, tabanı zemindedir.
 	Panel->SetRelativeLocation(FVector(0.0, DoorWidth * 0.5f, DoorHeight * 0.5f));
-	Panel->SetRelativeScale3D(FVector(DoorThickness / EngineCubeSize, DoorWidth / EngineCubeSize, DoorHeight / EngineCubeSize));
+	Panel->SetRelativeScale3D(FVector(DoorThickness, DoorWidth, DoorHeight) / EGEEngineAssets::BasicShapeSize);
 }
 
 void AEGEDoor::ApplyAngle()
