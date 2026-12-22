@@ -1,5 +1,7 @@
 # Faz 1 — Kurulum, editör adımları ve doğrulama
 
+> **Güncelleme (22 Aralık 2026):** Hedef motor sürümü **5.9** oldu. Bu belgedeki "5.8" ifadeleri 5.9 olarak okunmalı; 5.9'un araç zinciri ve SDK gereksinimleri `AGENTS.md` içinde.
+
 Bu fazın sonunda elinde şunlar olur: derlenen bir C++ projesi, Lumen + Nanite + Virtual Shadow Maps + TSR açık bir render hattı, C++ ile tanımlı Enhanced Input, içinde yürüyebildiğin bir test haritası ve GitHub'daki `EGE` deposuna bağlı bir Git + LFS yapısı.
 
 Bodycam görüntüsü, silah, düşman bu fazda **yok**; onlar Faz 2-6.

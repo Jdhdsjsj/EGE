@@ -36,8 +36,8 @@ param(
     [switch]$SkipValidation,
     # Arayüzsüz editör çalıştırmaları için üst süre sınırı (ilk açılışta shader ve asset taraması uzun sürer)
     [int]$EditorTimeoutMinutes = 45,
-    [string]$PreferredSdkVersion = '10.0.22621.0',
-    [string]$MinimumSdkVersion = '10.0.19041.0'
+    [string]$PreferredSdkVersion = '10.0.26100.0',
+    [string]$MinimumSdkVersion = '10.0.22621.0'
 )
 
 Set-StrictMode -Version Latest

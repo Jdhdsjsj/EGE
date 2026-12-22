@@ -1,6 +1,6 @@
 # Yerel ajan talimatı
 
-Bu dosya, depoyu bu bilgisayarda açan yapay zekâ ajanı (Antigravity ve benzerleri) içindir.
+Bu dosya, depoyu bu bilgisayarda açan ve Windows komutu çalıştırabilen yapay zekâ ajanı (yerel Claude Code oturumu, Antigravity ve benzerleri) içindir.
 
 ## İş bölümü
 
@@ -15,7 +15,7 @@ Proje sahibi elle hiçbir komut çalıştırmayacak. Yalnızca aşağıdaki "İn
 
 Faz 1-7'nin bütün kodu ve Faz 8'in betikleri `main` dalında; **hiçbiri derlenmedi**. Ayrıntı: `Docs/Durum-Ozeti.md`. Bu oturumun işi, sırayla:
 
-1. İnsan adımları tamam mı bak (Unreal Engine 5.8 kurulu mu, `gh` oturumu açık mı). Değilse proje sahibine tek cümleyle söyle ve motoru gerektirmeyen işlere devam et.
+1. İnsan adımları tamam mı bak (Unreal Engine 5.9 kurulu mu, `gh` oturumu açık mı). Değilse proje sahibine tek cümleyle söyle ve motoru gerektirmeyen işlere devam et.
 2. `Tools\Bootstrap.ps1` çalıştır. İlk derlemede hata çıkması beklenir: 36 `.cpp` dosyasının hiçbiri gerçek Unreal başlıklarına karşı derlenmedi. "Hata düzeltme" kurallarıyla düzelt, yeniden çalıştır; sıfır dönene kadar tekrarla.
    Hataları bağımlılık sırasıyla ele al, böylece bir düzeltme sonrakileri de çözer:
    `Core` → `Input` → `Camera` → `Movement` → `Interaction` → `Ballistics` → `Environment` → `Weapons` → `Health` → `Audio` → `AI` → `Mission` → `Character` → `UI`.
@@ -24,6 +24,17 @@ Faz 1-7'nin bütün kodu ve Faz 8'in betikleri `main` dalında; **hiçbiri derle
 5. `Bootstrap.ps1` sıfır döndüyse `Tools\PublishRelease.ps1 -Version v0.1.0` ile paketle ve yayınla; indirme bağlantısını proje sahibine ilet.
 
 Bir adım takılırsa sonrakine geçme; nerede ve neden takıldığını `Docs/Yerel-Rapor.md` ile birlikte gönder.
+
+### Unreal Engine 5.9
+
+Kod 5.8 hedeflenerek yazıldı, 22 Aralık 2026'da hedef 5.9'a alındı (`EngineAssociation: "5.9"`). 5.9 için bilinenler:
+
+- **Araç zinciri:** en düşük Visual Studio 2022 17.14 ve MSVC 14.38; önerilen MSVC 14.50 (VS 2026). Motor MSVC 14.44.35211 ile derlendi; bu makinedeki 14.44 yeterli.
+- **Windows SDK:** en düşük 10.0.22621.0, varsayılan 10.0.26100.0. `Bootstrap.ps1` 22621 ve üstünü kabul eder, hiçbiri yoksa 26100'ü kurar.
+- **Render ayarları:** Lumen'in özellik başına donanım ışın izleme anahtarları kaldırıldı; tek anahtar `r.Lumen.HardwareRayTracing` (proje zaten yalnızca bunu kullanıyor). `Config/DefaultEngine.ini` içindeki `r.Lumen.HardwareRayTracing.LightingMode` 5.9'da tanınmıyorsa log'da uyarı verir; o satırı sil.
+- **Kullanılmayanlar:** Mover eklentisindeki ve `LibOVR` / `OVRPlugin` modüllerindeki değişiklikler bu projeyi etkilemez (hareket `UCharacterMovementComponent` üzerindendir).
+- Motorun kendi API'sinde 5.8 → 5.9 arasında bu projenin kullandığı sınıflarda (AI Perception, NavigationSystem, Enhanced Input, UMG, ses) bildirilmiş bir kırılma bulamadım; bu, olmadığı anlamına gelmez. Derleme hatası 5.9'a özgüyse düzeltmeyi `Docs/Faz<N>-Denetim-Notlari.md` dosyasına "5.9" notuyla yaz.
+- 5.9 ile kaydedilen asset'ler 5.8'de açılmaz.
 
 ## Her oturumda yapılacaklar
 

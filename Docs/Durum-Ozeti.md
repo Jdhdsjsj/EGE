@@ -85,4 +85,4 @@ En riskli olduğunu düşündüklerim, sırayla:
 
 ## Yerel makinede yapılacaklar
 
-`AGENTS.md` içindeki sıra geçerlidir. Proje sahibine düşen yalnızca iki adım var (ikisi de hesap girişi gerektirdiği için otomatikleştirilemez): **Unreal Engine 5.8 kurulumu** (Epic Games Launcher) ve **`gh auth login`**.
+`AGENTS.md` içindeki sıra geçerlidir. Proje sahibine düşen yalnızca iki adım var (ikisi de hesap girişi gerektirdiği için otomatikleştirilemez): **Unreal Engine kurulumu** (Epic Games Launcher) ve **`gh auth login`**. İkisi de 22 Aralık 2026'da tamamlandı; kurulan sürüm **5.9**, proje de 5.9'a alındı (ayrıntı: `AGENTS.md`, "Unreal Engine 5.9").

@@ -71,7 +71,7 @@ Tuşlar kodda sabit değildir: **Project Settings → Game → EGE Input**.
 
 ### Gerekenler
 
-- Unreal Engine **5.8** (Epic Games Launcher)
+- Unreal Engine **5.9** (Epic Games Launcher)
 - Visual Studio 2022 (17.14+) veya 2026, **Game development with C++** iş yükü
 - Git, Git LFS, GitHub CLI
 

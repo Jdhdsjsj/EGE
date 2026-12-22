@@ -172,7 +172,7 @@ if (Test-Path -LiteralPath $VsWhere) {
                 Write-Host "        MSVC araç zincirleri: $Toolsets" -ForegroundColor DarkGray
             }
         }
-        Write-Host '        UE 5.8 için önerilen: MSVC 14.44 (VS 2022) veya 14.50 (VS 2026). Derleme farklı bir sürüm isterse' -ForegroundColor DarkGray
+        Write-Host '        UE 5.9: en düşük MSVC 14.38, önerilen 14.50 (VS 2026); motor 14.44 ile derlendi. Derleme farklı bir sürüm isterse' -ForegroundColor DarkGray
         Write-Host '        hata mesajındaki sürümü Visual Studio Installer > Individual components altından kur.' -ForegroundColor DarkGray
     }
 }
