@@ -224,6 +224,8 @@ else {
     }
     else {
         Add-Result 'GitHub CLI oturumu' 'INSAN' 'Oturum açık değil; push ve Releases için gerekli.'
+        # 'gh auth status' belirteci maskeleyerek yazar; nedenin görülebilmesi için çıktısı günlüğe eklenir.
+        foreach ($AuthLine in @($Auth.Output -split "`n")) { Write-Host "          gh: $AuthLine" }
         $script:HumanSteps.Add("Bir terminalde 'gh auth login' çalıştır (GitHub.com > HTTPS > tarayıcıyla giriş).")
     }
 }

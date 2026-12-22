@@ -136,6 +136,9 @@ function Find-EgeEngineRoot {
 
     $Candidates = @()
 
+    # 0) Elle verilen yol (EGE_ENGINE_ROOT ortam değişkeni)
+    if ($env:EGE_ENGINE_ROOT) { $Candidates += [string]$env:EGE_ENGINE_ROOT }
+
     # 1) Epic Games Launcher kaydı
     $LauncherDat = Join-Path $env:ProgramData 'Epic\UnrealEngineLauncher\LauncherInstalled.dat'
     if (Test-Path -LiteralPath $LauncherDat) {
@@ -159,13 +162,33 @@ function Find-EgeEngineRoot {
         # Bu anahtar her kurulumda bulunmaz; sorun değil.
     }
 
-    # 3) Varsayılan kurulum yolu
+    # 3) Bilinen kurulum yolları: Program Files, kullanıcı klasörü ve her sabit sürücünün kökü.
+    #    Launcher, kütüphane klasörü elle seçildiğinde motoru buralardan birine kurar.
     $Candidates += (Join-Path $env:ProgramFiles "Epic Games\UE_$Version")
+    $Candidates += (Join-Path $env:USERPROFILE "Epic Games\UE_$Version")
+    foreach ($Drive in @([System.IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady })) {
+        $Candidates += (Join-Path $Drive.RootDirectory.FullName "Epic Games\UE_$Version")
+        $Candidates += (Join-Path $Drive.RootDirectory.FullName "Program Files\Epic Games\UE_$Version")
+        $Candidates += (Join-Path $Drive.RootDirectory.FullName "UE_$Version")
+    }
 
     foreach ($Candidate in $Candidates) {
         if (-not $Candidate) { continue }
         $BuildBat = Join-Path $Candidate 'Engine\Build\BatchFiles\Build.bat'
-        if (Test-Path -LiteralPath $BuildBat -PathType Leaf) { return $Candidate }
+        if (-not (Test-Path -LiteralPath $BuildBat -PathType Leaf)) { continue }
+
+        # Klasör adı yanıltmasın: sürümü motorun kendi Build.version dosyasından doğrula.
+        $VersionFile = Join-Path $Candidate 'Engine\Build\Build.version'
+        if (Test-Path -LiteralPath $VersionFile -PathType Leaf) {
+            try {
+                $Build = Get-Content -LiteralPath $VersionFile -Raw | ConvertFrom-Json
+                if ("$($Build.MajorVersion).$($Build.MinorVersion)" -ne $Version) { continue }
+            }
+            catch {
+                # Okunamıyorsa klasör adına güven.
+            }
+        }
+        return $Candidate
     }
 
     return $null
