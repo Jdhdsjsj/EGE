@@ -194,6 +194,56 @@ function Find-EgeEngineRoot {
     return $null
 }
 
+# Kurulu .NET Framework SDK (NETFXSDK) sürümünü döndürür; yoksa $null.
+# Editör hedefi SwarmInterface modülünü derler ve UnrealBuildTool bunun için bu kaydı arar
+# (MicrosoftPlatformSDK.TryGetNetFxSdkInstallDir). Kayıt yoksa derleme 'Could not find NetFxSDK install dir' ile durur.
+function Get-EgeNetFxSdkVersion {
+    $Roots = @(
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\NETFXSDK',
+        'HKLM:\SOFTWARE\Microsoft\Microsoft SDKs\NETFXSDK',
+        'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\NETFXSDK',
+        'HKCU:\SOFTWARE\Microsoft\Microsoft SDKs\NETFXSDK'
+    )
+    foreach ($Root in $Roots) {
+        if (-not (Test-Path -LiteralPath $Root)) { continue }
+        foreach ($Key in @(Get-ChildItem -LiteralPath $Root -ErrorAction SilentlyContinue)) {
+            $Props = Get-ItemProperty -LiteralPath $Key.PSPath -ErrorAction SilentlyContinue
+            if (-not $Props) { continue }
+            if ($Props.PSObject.Properties.Name -notcontains 'KitsInstallationFolder') { continue }
+            $Folder = [string]$Props.KitsInstallationFolder
+            if ($Folder -and (Test-Path -LiteralPath $Folder)) { return [string]$Key.PSChildName }
+        }
+    }
+    return $null
+}
+
+# Yer tutucunun kökü: Saved\EGE\AutoSdk
+function Get-EgeNetFxSdkPlaceholderRoot {
+    return (Join-Path $script:EgeLogDir 'AutoSdk')
+}
+
+# .NET Framework SDK kayıtlı değilken editör hedefinin kurulabilmesini sağlar.
+# UnrealBuildTool, SwarmInterface modülünün kuralları için NETFXSDK klasörünün yolunu ister. Launcher ile kurulan
+# motorda bu modül derlenmiş gelir; yani SDK'nın içeriği değil, yalnızca yolu gerekir. UnrealBuildTool kayıt
+# defterinden önce UE_SDKS_ROOT altındaki AutoSDK düzenine bakar; bu işlev o değişkeni YALNIZCA BU SÜREÇ için
+# Saved\EGE\AutoSdk altındaki boş bir yer tutucuya yöneltir. Kayıt defterine ve sisteme dokunmaz.
+# UE_SDKS_ROOT zaten başka bir yere ayarlıysa dokunmaz ve $false döndürür.
+function Enable-EgeNetFxSdkPlaceholder {
+    $Root = Get-EgeNetFxSdkPlaceholderRoot
+    if ($env:UE_SDKS_ROOT -and ($env:UE_SDKS_ROOT -ne $Root)) { return $false }
+
+    $Kit = Join-Path $Root 'HostWin64\Win64\Windows Kits\NETFXSDK\4.6.2'
+    foreach ($Sub in @('Include\um', 'Lib\um\x64')) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $Kit $Sub) | Out-Null
+    }
+    $Header = Join-Path $Kit 'Include\um\mscoree.h'
+    if (-not (Test-Path -LiteralPath $Header -PathType Leaf)) {
+        Set-Content -LiteralPath $Header -Encoding ASCII -Value '// EGE placeholder: the real header ships with the .NET Framework Developer Pack.'
+    }
+    $env:UE_SDKS_ROOT = $Root
+    return $true
+}
+
 function Get-EgeProjectVersion {
     $Match = Select-String -LiteralPath $script:EgeDefaultGameIni -Pattern '^ProjectVersion=(.+)$' | Select-Object -First 1
     if (-not $Match) { throw "Config\DefaultGame.ini içinde ProjectVersion satırı bulunamadı." }

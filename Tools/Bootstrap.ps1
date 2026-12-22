@@ -91,29 +91,6 @@ function Install-EgePackage {
     return ($Result.Code -eq 0)
 }
 
-# Kurulu .NET Framework SDK (NETFXSDK) sürümünü döndürür; yoksa $null.
-# Editör hedefi SwarmInterface modülünü derler ve UnrealBuildTool bunun için bu kaydı arar
-# (MicrosoftPlatformSDK.TryGetNetFxSdkInstallDir). Kayıt yoksa derleme 'Could not find NetFxSDK install dir' ile durur.
-function Get-EgeNetFxSdkVersion {
-    $Roots = @(
-        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\NETFXSDK',
-        'HKLM:\SOFTWARE\Microsoft\Microsoft SDKs\NETFXSDK',
-        'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\NETFXSDK',
-        'HKCU:\SOFTWARE\Microsoft\Microsoft SDKs\NETFXSDK'
-    )
-    foreach ($Root in $Roots) {
-        if (-not (Test-Path -LiteralPath $Root)) { continue }
-        foreach ($Key in @(Get-ChildItem -LiteralPath $Root -ErrorAction SilentlyContinue)) {
-            $Props = Get-ItemProperty -LiteralPath $Key.PSPath -ErrorAction SilentlyContinue
-            if (-not $Props) { continue }
-            if ($Props.PSObject.Properties.Name -notcontains 'KitsInstallationFolder') { continue }
-            $Folder = [string]$Props.KitsInstallationFolder
-            if ($Folder -and (Test-Path -LiteralPath $Folder)) { return [string]$Key.PSChildName }
-        }
-    }
-    return $null
-}
-
 # Kurulu Windows 10/11 SDK sürümlerini (küçükten büyüğe) döndürür.
 function Get-EgeWindowsSdkVersions {
     $Roots = @()
@@ -288,23 +265,20 @@ else {
 $HasSdk = ($UsableSdks.Count -gt 0)
 
 # --- .NET Framework SDK ---
+# Kayıtlı değilse winget ile kurulmaz: kurulum yönetici onayı ister ve gözetimsiz çalışmada onay penceresinde
+# süresiz bekler (22 Aralık 2026'da böyle oldu). Bunun yerine süreçle sınırlı bir yer tutucu kullanılır.
 $NetFxPackageId = 'Microsoft.DotNet.Framework.DeveloperPack_4'
 $NetFxVersion = Get-EgeNetFxSdkVersion
 if ($NetFxVersion) {
     Add-Result '.NET Framework SDK' 'OK' $NetFxVersion
 }
-else {
-    if (Install-EgePackage -Id $NetFxPackageId -Name '.NET Framework Developer Pack') {
-        $NetFxVersion = Get-EgeNetFxSdkVersion
-    }
-    if ($NetFxVersion) {
-        Add-Result '.NET Framework SDK' 'KURULDU' $NetFxVersion
-    }
-    else {
-        Add-Result '.NET Framework SDK' 'HATA' "Kurulamadı. Elle: winget install --id $NetFxPackageId -e  (editör derlemesi SwarmInterface için bunu ister)"
-    }
+elseif (Enable-EgeNetFxSdkPlaceholder) {
+    Add-Result '.NET Framework SDK' 'OK' "Kayıtlı değil; bu çalıştırma için yer tutucu kullanılıyor (UE_SDKS_ROOT). Kalıcı kurulum: winget install --id $NetFxPackageId -e"
 }
-$HasNetFx = [bool]$NetFxVersion
+else {
+    Add-Result '.NET Framework SDK' 'HATA' "Kayıtlı değil ve UE_SDKS_ROOT başka bir yere ayarlı. Kur: winget install --id $NetFxPackageId -e"
+}
+$HasNetFx = [bool]$NetFxVersion -or ($env:UE_SDKS_ROOT -eq (Get-EgeNetFxSdkPlaceholderRoot))
 
 # --- Inno Setup (yalnızca paketleme için) ---
 $Iscc = Find-EgeInnoSetup

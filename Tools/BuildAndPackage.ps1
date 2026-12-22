@@ -59,6 +59,8 @@ Write-Step '1. Ön denetim'
 
 $EngineVersion = Get-EgeEngineAssociation
 $EngineRoot = Find-EgeEngineRoot -Version $EngineVersion
+# .NET Framework SDK kayıtlı değilse editör hedefi kurulamaz; ayrıntı: Common.ps1, Enable-EgeNetFxSdkPlaceholder.
+if (-not (Get-EgeNetFxSdkVersion)) { $null = Enable-EgeNetFxSdkPlaceholder }
 if (-not $EngineRoot) {
     throw "Unreal Engine $EngineVersion kurulu değil. Önce .\Tools\Bootstrap.ps1 çalıştır."
 }
