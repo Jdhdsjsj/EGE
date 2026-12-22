@@ -18,7 +18,7 @@ git pull --rebase
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\Bootstrap.ps1
 ```
 
-`Bootstrap.ps1` ön koşulları winget ile kurar, editör hedefini derler, geliştirme haritasını üretir, oyunu arayüzsüz çalıştırıp doğrular ve `Docs/Yerel-Rapor.md` dosyasını yazar. Çıkış koduna göre:
+`Bootstrap.ps1` ön koşulları winget ile kurar, editör hedefini derler, kodla üretilen asset'leri (lens materyali, geliştirme haritası) üretir, oyunu arayüzsüz çalıştırıp doğrular ve `Docs/Yerel-Rapor.md` dosyasını yazar. Çıkış koduna göre:
 
 | Kod | Anlamı | Yapılacak |
 |---|---|---|
@@ -46,9 +46,11 @@ Derleme çıktısı `Saved\EGE\build-editor.log` dosyasındadır; ilk hatalar `D
 5. Bir betik (`Tools\*.ps1`, `Tools\Editor\*.py`) hatalıysa betiği düzelt; adımı elle yapıp geçme.
 6. Yaptığın her düzeltmeyi `Docs/Faz1-Denetim-Notlari.md` dosyasına ekle: dosya, eski hali, yeni hali, neden. Sonraki fazlarda dosya adı `Docs/Faz<N>-Denetim-Notlari.md` olur.
 
-## Faz 1 denetimi
+## Faz denetimi
 
-`Docs/Faz1-Rapor.md` bölüm 6'daki varsayımları (A1-A14, B1-B5, C1-C10, D1-D4) kurulu motorla doğrula. Her birinin sonucunu `Docs/Faz1-Denetim-Notlari.md` dosyasına tek satırla yaz: `A1 — doğrulandı` ya da `A1 — düzeltildi: <ne>`.
+Her fazın raporunda (`Docs/Faz<N>-Rapor.md`) gerçek motorla doğrulanması gereken, harfle numaralanmış bir varsayım listesi var (Faz 1: A-D, Faz 2: E-H ...). Hepsini kurulu motorla doğrula ve sonucu `Docs/Faz<N>-Denetim-Notlari.md` dosyasına tek satırla yaz: `A1 — doğrulandı` ya da `A1 — düzeltildi: <ne>`.
+
+Çalışma anı ve görsel maddeler için her fazın `Docs/Faz<N>-Kurulum.md` dosyasındaki doğrulama listesini kullan.
 
 ## Paketleme ve yayın
 

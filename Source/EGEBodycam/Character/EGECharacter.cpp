@@ -3,10 +3,16 @@
 #include "Character/EGECharacter.h"
 
 #include "EGEBodycam.h"
+#include "Camera/EGEBodycamComponent.h"
+#include "Camera/EGEBodycamSettings.h"
+#include "Camera/EGECameraMotionComponent.h"
 #include "Input/EGEInputSubsystem.h"
 
+#include "Animation/AnimInstance.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/LocalPlayer.h"
 #include "EnhancedInputComponent.h"
 #include "GameFramework/PlayerController.h"
@@ -15,7 +21,7 @@
 namespace
 {
 	// Kameranın kapsül merkezine göre varsayılan konumu (cm): göz değil, göğüs hizası.
-	// Faz 2'de kamera iskeletteki bodycam_socket'e bağlanınca bu değer devreden çıkar.
+	// Gövde mesh'i atanıp kamera bodycam_socket'e bağlandığında bu değer devreden çıkar.
 	const FVector DefaultChestCameraOffset(18.0, 0.0, 42.0);
 }
 
@@ -26,10 +32,48 @@ AEGECharacter::AEGECharacter()
 	BodycamCamera->SetRelativeLocation(DefaultChestCameraOffset);
 	BodycamCamera->bUsePawnControlRotation = true;
 
+	CameraMotion = CreateDefaultSubobject<UEGECameraMotionComponent>(TEXT("CameraMotion"));
+	Bodycam = CreateDefaultSubobject<UEGEBodycamComponent>(TEXT("Bodycam"));
+
 	// Gövde yalnızca yatay bakışı izler; dikey bakış kamerada kalır.
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = true;
 	bUseControllerRotationRoll = false;
+}
+
+void AEGECharacter::BeginPlay()
+{
+	// Bileşenlerin BeginPlay'i Super içinde çalışır; gövde mesh'i kamera sokete bağlanmadan önce hazır olmalı.
+	ApplyBodyMeshFromSettings();
+
+	Super::BeginPlay();
+}
+
+void AEGECharacter::ApplyBodyMeshFromSettings()
+{
+	const UEGEBodycamSettings* Settings = GetDefault<UEGEBodycamSettings>();
+	USkeletalMeshComponent* BodyMesh = GetMesh();
+	if (BodyMesh == nullptr || BodyMesh->GetSkeletalMeshAsset() != nullptr || Settings->BodyMesh.IsNull())
+	{
+		return;
+	}
+
+	USkeletalMesh* MeshAsset = Cast<USkeletalMesh>(Settings->BodyMesh.TryLoad());
+	if (MeshAsset == nullptr)
+	{
+		UE_LOG(LogEGE, Warning, TEXT("[Bodycam] Body mesh '%s' could not be loaded. Check Project Settings > Game > EGE Bodycam > Body."), *Settings->BodyMesh.ToString());
+		return;
+	}
+
+	BodyMesh->SetSkeletalMeshAsset(MeshAsset);
+	BodyMesh->SetRelativeLocationAndRotation(Settings->BodyMeshLocation, Settings->BodyMeshRotation);
+
+	if (UClass* AnimClass = Settings->BodyAnimClass.TryLoadClass<UAnimInstance>())
+	{
+		BodyMesh->SetAnimInstanceClass(AnimClass);
+	}
+
+	UE_LOG(LogEGE, Log, TEXT("[Bodycam] Body mesh applied: %s"), *MeshAsset->GetName());
 }
 
 void AEGECharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

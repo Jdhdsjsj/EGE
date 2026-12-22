@@ -2,8 +2,8 @@
 """
 EGE Bodycam - gelistirme haritasini (L_Dev_Sandbox) editorde elle tiklamadan uretir.
 
-Calistirma (Tools/Bootstrap.ps1 bunu kendisi yapar):
-    UnrealEditor-Cmd.exe <proje>.uproject -ExecutePythonScript="<repo>/Tools/Editor/build_dev_map.py" -unattended -nosplash -nullrhi
+Tek basina calistirilmaz; Tools/Editor/build_content.py bu modulun build() islevini cagirir
+(Tools/Bootstrap.ps1 de onu calistirir).
 
 Uretilen sahne:
     - 40 x 40 m zemin ve birkac siper
@@ -196,14 +196,6 @@ def build_map():
     log("harita olusturuldu ve kaydedildi: " + MAP_PATH)
 
 
-def main():
-    try:
-        build_map()
-    except Exception as error:  # pylint: disable=broad-except
-        unreal.log_error("[EGE build_dev_map] BASARISIZ: %s" % error)
-    finally:
-        # Editor gozetimsiz calisirken betik bittiginde kapanmali.
-        unreal.SystemLibrary.quit_editor()
-
-
-main()
+def build():
+    """build_content.py tarafindan cagrilir. Hata durumunda istisna firlatir."""
+    build_map()

@@ -8,7 +8,8 @@
       1. Ön koşulları denetler; eksik olanları winget ile kurar (Git LFS, GitHub CLI, Windows SDK, Inno Setup).
       2. Unreal Engine kurulumunu ve C++ araç zincirini bulur.
       3. Editör hedefini derler (Build.bat). Çıktı: Saved\EGE\build-editor.log
-      4. Geliştirme haritası yoksa editörü arayüzsüz açıp Python betiğiyle üretir.
+      4. Kodla üretilen asset'ler (lens materyali, geliştirme haritası) eksikse editörü arayüzsüz açıp
+         Tools\Editor\build_content.py ile üretir.
       5. Oyunu arayüzsüz başlatıp [Validation] satırlarını okur.
       6. Sonucu Docs\Yerel-Rapor.md dosyasına yazar.
 
@@ -313,35 +314,42 @@ else {
 }
 
 # =============================================================================
-Write-Step '3. Geliştirme haritası'
+Write-Step '3. Kodla üretilen içerik'
 
 $EditorCmd = ''
 if ($EngineRoot) { $EditorCmd = Join-Path $EngineRoot 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe' }
-$DevMap = Join-Path $script:EgeRepoRoot 'Content\EGE\Maps\Dev\L_Dev_Sandbox.umap'
 
-if (Test-Path -LiteralPath $DevMap -PathType Leaf) {
-    Add-Result 'L_Dev_Sandbox haritası' 'OK' 'Zaten var.'
+# Tools\Editor\build_content.py bu dosyaları üretir. Oraya yeni bir üretici eklenince buraya da ekle.
+$GeneratedAssets = @(
+    'Content\EGE\Camera\M_BodycamLens.uasset',
+    'Content\EGE\Maps\Dev\L_Dev_Sandbox.umap'
+)
+$MissingAssets = @($GeneratedAssets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:EgeRepoRoot $_) -PathType Leaf) })
+
+if ($MissingAssets.Count -eq 0) {
+    Add-Result 'Kodla üretilen içerik' 'OK' "$($GeneratedAssets.Count) dosyanın hepsi var."
 }
 elseif ($SkipContent) {
-    Add-Result 'L_Dev_Sandbox haritası' 'ATLANDI' '-SkipContent verildi.'
+    Add-Result 'Kodla üretilen içerik' 'ATLANDI' '-SkipContent verildi.'
 }
 elseif (-not $BuildSucceeded) {
-    Add-Result 'L_Dev_Sandbox haritası' 'ATLANDI' 'Derleme başarılı olmadan editör açılamaz.'
+    Add-Result 'Kodla üretilen içerik' 'ATLANDI' 'Derleme başarılı olmadan editör açılamaz.'
 }
 else {
-    $MapScript = Join-Path $PSScriptRoot 'Editor\build_dev_map.py'
-    $MapLog = Join-Path $script:EgeLogDir 'build-dev-map.log'
-    $MapArguments = "`"$($script:EgeUProject)`" -ExecutePythonScript=`"$MapScript`" -unattended -nosplash -nopause -nullrhi -stdout -FullStdOutLogOutput"
-    $MapCode = Invoke-EgeEditor -EditorCmd $EditorCmd -ArgumentLine $MapArguments -LogFile $MapLog
+    $ContentScript = Join-Path $PSScriptRoot 'Editor\build_content.py'
+    $ContentLog = Join-Path $script:EgeLogDir 'build-content.log'
+    $ContentArguments = "`"$($script:EgeUProject)`" -ExecutePythonScript=`"$ContentScript`" -unattended -nosplash -nopause -nullrhi -stdout -FullStdOutLogOutput"
+    $ContentCode = Invoke-EgeEditor -EditorCmd $EditorCmd -ArgumentLine $ContentArguments -LogFile $ContentLog
 
-    if (Test-Path -LiteralPath $DevMap -PathType Leaf) {
-        Add-Result 'L_Dev_Sandbox haritası' 'KURULDU' 'Tools\Editor\build_dev_map.py ile üretildi.'
+    $StillMissing = @($GeneratedAssets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:EgeRepoRoot $_) -PathType Leaf) })
+    if ($StillMissing.Count -eq 0) {
+        Add-Result 'Kodla üretilen içerik' 'KURULDU' "$($MissingAssets.Count) dosya Tools\Editor\build_content.py ile üretildi."
     }
-    elseif ($MapCode -eq -1) {
-        Add-Result 'L_Dev_Sandbox haritası' 'HATA' "Editör $EditorTimeoutMinutes dakikada bitmedi. Çıktı: Saved\EGE\build-dev-map.log"
+    elseif ($ContentCode -eq -1) {
+        Add-Result 'Kodla üretilen içerik' 'HATA' "Editör $EditorTimeoutMinutes dakikada bitmedi. Çıktı: Saved\EGE\build-content.log"
     }
     else {
-        Add-Result 'L_Dev_Sandbox haritası' 'HATA' "Harita üretilemedi (çıkış kodu $MapCode). Çıktı: Saved\EGE\build-dev-map.log"
+        Add-Result 'Kodla üretilen içerik' 'HATA' "Üretilemeyen: $($StillMissing -join ', ') (çıkış kodu $ContentCode). Çıktı: Saved\EGE\build-content.log"
     }
 }
 

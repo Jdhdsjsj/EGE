@@ -1,0 +1,101 @@
+// =============================================================================
+// EGE Bodycam - govde kamerasi lens modeli (post-process)
+//
+// M_BodycamLens materyalindeki Custom dugumu bu dosyayi "/Project/EGEBodycamLens.ush"
+// yoluyla icerir. Motor, proje kokundeki Shaders klasorunu /Project sanal yoluna
+// kendiliginden baglar. Materyali Tools/Editor/build_lens_material.py uretir.
+//
+// Sirasiyla: fici (barrel) distorsiyonu -> kenarlarda renk sapmasi -> keskinlestirme
+//            -> vinyet -> dusuk isikta artan sensor kumu.
+//
+// Tum degerler materyal parametresidir; C++ tarafinda UEGEBodycamComponent ayarlar.
+// =============================================================================
+
+#pragma once
+
+// Post-process girdisinin sahne dokusu kimligi (PPI_PostProcessInput0).
+#define EGE_SCENE_INPUT 14
+
+// Otomatik pozlama carpanini EV100'e cevirirken kullanilan sabit (1 / 1.2 kalibrasyonu).
+#define EGE_EXPOSURE_CALIBRATION 1.2
+
+float3 EGE_SampleScene(float2 ViewportUV)
+{
+	return SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(ViewportUV), EGE_SCENE_INPUT), EGE_SCENE_INPUT, true).rgb;
+}
+
+// Merkeze gore [-1, 1] araligindaki bir noktayi fici distorsiyonuyla kaynak goruntuye esler.
+// Merkez buyur, kenarlar sikisir. Olcek, ekran kosesi kaynak goruntunun kosesine denk gelecek
+// sekilde normalize edilir; boylece Zoom = 1 iken goruntu disindan ornek alinmaz.
+float2 EGE_BarrelDistort(float2 Centered, float Aspect, float Strength, float Zoom)
+{
+	float2 Circular = float2(Centered.x, Centered.y / Aspect);
+	float RadiusSq = dot(Circular, Circular);
+	float CornerRadiusSq = 1.0 + 1.0 / (Aspect * Aspect);
+	float Scale = (1.0 + Strength * RadiusSq) / ((1.0 + Strength * CornerRadiusSq) * max(Zoom, 0.01));
+	return Centered * Scale;
+}
+
+float EGE_Hash(float2 Value)
+{
+	return frac(sin(dot(Value, float2(12.9898, 78.233))) * 43758.5453);
+}
+
+// LensA = (DistortionStrength, DistortionZoom, ChromaticAberration, SharpenAmount)
+// LensB = (VignetteIntensity, VignetteFalloff, GrainIntensity, GrainLowLightBoost)
+// LensC = (GrainBrightEV, GrainDarkEV, GrainSizePixels, kullanilmiyor)
+float3 EGE_BodycamLens(
+	float2 ViewportUV,
+	float2 ViewSize,
+	float2 InvViewSize,
+	float Time,
+	float Exposure,
+	float4 LensA,
+	float4 LensB,
+	float4 LensC)
+{
+	float Aspect = ViewSize.x / max(ViewSize.y, 1.0);
+	float2 Centered = ViewportUV * 2.0 - 1.0;
+
+	// --- Fici distorsiyonu ---
+	float2 Distorted = EGE_BarrelDistort(Centered, Aspect, LensA.x, LensA.y);
+	float EdgeFactor = saturate(dot(Distorted, Distorted) * 0.5);
+
+	// --- Renk sapmasi: kirmizi ve mavi kanal merkezden disari/iceri kayar, kenarda artar ---
+	float2 UVGreen = Distorted * 0.5 + 0.5;
+	float2 UVRed = Distorted * (1.0 + LensA.z * EdgeFactor) * 0.5 + 0.5;
+	float2 UVBlue = Distorted * (1.0 - LensA.z * EdgeFactor) * 0.5 + 0.5;
+
+	float3 Center = EGE_SampleScene(UVGreen);
+	float3 Color = float3(EGE_SampleScene(UVRed).r, Center.g, EGE_SampleScene(UVBlue).b);
+
+	// --- Dijital keskinlestirme (unsharp mask, 4 komsu) ---
+	float3 Blurred = 0.25 * (
+		EGE_SampleScene(UVGreen + float2(InvViewSize.x, 0.0)) +
+		EGE_SampleScene(UVGreen - float2(InvViewSize.x, 0.0)) +
+		EGE_SampleScene(UVGreen + float2(0.0, InvViewSize.y)) +
+		EGE_SampleScene(UVGreen - float2(0.0, InvViewSize.y)));
+	Color += (Center - Blurred) * LensA.w;
+
+	// --- Vinyet ---
+	float CornerDistance = length(Centered) * 0.70710678;
+	float Vignette = saturate(1.0 - pow(CornerDistance, max(LensB.y, 0.01)));
+	Color *= lerp(1.0, Vignette, saturate(LensB.x));
+
+	// --- Sensor kumu: sahne karardikca (kazanc arttikca) guclenir ---
+	float SceneEV = -log2(max(Exposure, 1e-6) * EGE_EXPOSURE_CALIBRATION);
+	float LowLight = saturate((LensC.x - SceneEV) / max(LensC.x - LensC.y, 0.01));
+	float GrainAmount = LensB.z * lerp(1.0, LensB.w, LowLight);
+
+	float2 GrainCell = floor(ViewportUV * ViewSize / max(LensC.z, 0.25));
+	float FrameSeed = frac(Time * 7.123) * 113.0;
+	float3 Noise = float3(
+		EGE_Hash(GrainCell + FrameSeed),
+		EGE_Hash(GrainCell + FrameSeed + 17.0),
+		EGE_Hash(GrainCell + FrameSeed + 59.0)) - 0.5;
+	// Parlaklik gurultusu agirlikli, hafif renk gurultusu
+	float Luma = dot(Noise, float3(0.3333, 0.3333, 0.3333));
+	Color += lerp(float3(Luma, Luma, Luma), Noise, 0.35) * GrainAmount;
+
+	return max(Color, 0.0);
+}

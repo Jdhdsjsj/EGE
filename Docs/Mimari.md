@@ -12,6 +12,9 @@ EGE/
 │  ├─ DefaultGame.ini        Proje kimliği, paketleme
 │  └─ DefaultInput.ini       Enhanced Input sınıfları
 │
+├─ Shaders/
+│  └─ EGEBodycamLens.ush            [Faz 2] Lens modeli (HLSL); materyaldeki Custom düğümü içerir
+│
 ├─ Source/
 │  ├─ EGEBodycam.Target.cs           Oyun hedefi (paketlenen .exe)
 │  ├─ EGEBodycamEditor.Target.cs     Editör hedefi

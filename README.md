@@ -2,7 +2,7 @@
 
 Unreal Engine 5 ile geliştirilen, fotogerçekçi ve taktiksel bir **bodycam FPS** dikey dilimi. Arcade bir nişancı değil: göğüs kamerası optiği, fiziksel balistik, akustik ve yakın mesafe (CQB) yapay zekâsıyla gerçek bir vücut kamerası kaydı hissi hedefler.
 
-> **Durum: Faz 1 / 8 — proje iskeleti.** Henüz oynanabilir sürüm yok. Paketleme ve yayın betikleri hazır; ilk `.exe`, proje gerçek bir Unreal Engine kurulumunda derlenip doğrulandıktan sonra yayınlanacak.
+> **Durum: Faz 2 / 8 — gövde kamerası.** Henüz oynanabilir sürüm yok. Paketleme ve yayın betikleri hazır; ilk `.exe`, proje gerçek bir Unreal Engine kurulumunda derlenip doğrulandıktan sonra yayınlanacak.
 
 ## Son sürümü indir
 
@@ -118,6 +118,7 @@ Paket listesi: [Docs/Asset-Listesi.md](Docs/Asset-Listesi.md) · Kayıt: `Tools/
 
 ```
 Config/      Motor, oyun ve girdi ayarları
+Shaders/     HLSL (lens modeli); motor bu klasörü /Project yoluna bağlar
 Source/      C++ kaynak kodu (tek runtime modül: EGEBodycam)
 Content/EGE  Projeye ait asset'ler (Git LFS)
 Docs/        Kurulum, mimari, asset listesi
@@ -130,8 +131,8 @@ Mimari ve adlandırma kuralları: [Docs/Mimari.md](Docs/Mimari.md)
 
 | Faz | Kapsam | Durum |
 |---|---|---|
-| 1 | Proje kurulumu, render ayarları, klasör mimarisi, Git/LFS | ✅ |
-| 2 | Bodycam kamera: lens materyali, otomatik pozlama, sarsıntı, REC arayüzü | |
+| 1 | Proje kurulumu, render ayarları, klasör mimarisi, Git/LFS | Yazıldı, derlenmedi |
+| 2 | Bodycam kamera: lens materyali, otomatik pozlama, sarsıntı, REC arayüzü | Yazıldı, derlenmedi |
 | 3 | Ağırlıklı hareket, eğilme, fiziksel kapı ve etkileşim | |
 | 4 | Serbest nişan, prosedürel silah, balistik ve delme | |
 | 5 | Bölgesel hasar, yelek, kanama ve travma | |
