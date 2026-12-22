@@ -20,7 +20,7 @@ Oyun derlendiğinde şunu vermesi beklenir: gri kutu bir liman deposu haritasın
 | 4 | Serbest nişan, silah, fiziksel balistik, delme / sekme | `3173f61` | [Faz4-Rapor](Faz4-Rapor.md) | Yazıldı, derlenmedi |
 | 5 | Bölgesel hasar, yelek, kanama, tedavi, travma | `6e9cb95` | [Faz5-Rapor](Faz5-Rapor.md) | Yazıldı, derlenmedi |
 | 6 | Düşman yapay zekâsı, ses | `6b9e93d` | [Faz6-Rapor](Faz6-Rapor.md) | Yazıldı, derlenmedi |
-| 7 | Görev haritası, şalter, cam, lamba, rehine, görev akışı | bu commit | [Faz7-Rapor](Faz7-Rapor.md) | Yazıldı, derlenmedi; performans ölçülmedi |
+| 7 | Görev haritası, şalter, cam, lamba, rehine, görev akışı | `ae1cc12` | [Faz7-Rapor](Faz7-Rapor.md) | Yazıldı, derlenmedi; performans ölçülmedi |
 | 8 | Paketleme, kurulum `.exe`'si, GitHub Releases | `070f455` | [AGENTS.md](../AGENTS.md) | Betikler yazıldı, çalıştırılmadı |
 
 Kaynak: 50 başlık, 36 `.cpp`, 1 shader, 8 editör Python betiği, 7 PowerShell betiği, 1 Inno Setup betiği.
