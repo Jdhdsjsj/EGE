@@ -2,7 +2,7 @@
 
 Unreal Engine 5 ile geliştirilen, fotogerçekçi ve taktiksel bir **bodycam FPS** dikey dilimi. Arcade bir nişancı değil: göğüs kamerası optiği, fiziksel balistik, akustik ve yakın mesafe (CQB) yapay zekâsıyla gerçek bir vücut kamerası kaydı hissi hedefler.
 
-> **Durum: Faz 1 / 8 — proje iskeleti.** Henüz oynanabilir sürüm yok. İlk oynanabilir `.exe` (v0.1.0) Faz 8'de yayınlanacak.
+> **Durum: Faz 1 / 8 — proje iskeleti.** Henüz oynanabilir sürüm yok. Paketleme ve yayın betikleri hazır; ilk `.exe`, proje gerçek bir Unreal Engine kurulumunda derlenip doğrulandıktan sonra yayınlanacak.
 
 ## Son sürümü indir
 
@@ -68,13 +68,24 @@ Tuşlar kodda sabit değildir: **Project Settings → Game → EGE Input**.
 - Visual Studio 2022 (17.14+) veya 2026, **Game development with C++** iş yükü
 - Git, Git LFS, GitHub CLI
 
-Tek komutla denetim:
+Tek komutla kurulum, derleme ve doğrulama (eksik ön koşulları winget ile kurar):
 
 ```powershell
-.\Tools\Check-Prereqs.ps1
+.\Tools\Bootstrap.ps1
 ```
 
-### Derleme
+Yalnızca denetlemek için (hiçbir şey kurmaz): `.\Tools\Check-Prereqs.ps1`
+
+### Paketleme ve yayın
+
+```powershell
+.\Tools\BuildAndPackage.ps1                  # Dist\Windows + Setup.exe + Portable.zip
+.\Tools\PublishRelease.ps1 -Version v0.1.0   # sürümü yazar, paketler, GitHub Releases'a yükler
+```
+
+Yerel yapay zekâ ajanları için çalışma kuralları: [AGENTS.md](AGENTS.md)
+
+### Elle derleme
 
 ```powershell
 git lfs install
@@ -110,7 +121,7 @@ Config/      Motor, oyun ve girdi ayarları
 Source/      C++ kaynak kodu (tek runtime modül: EGEBodycam)
 Content/EGE  Projeye ait asset'ler (Git LFS)
 Docs/        Kurulum, mimari, asset listesi
-Tools/       PowerShell betikleri (ortam denetimi, repo, paketleme)
+Tools/       PowerShell betikleri (kurulum, derleme, paketleme, yayın) ve editör Python betikleri
 ```
 
 Mimari ve adlandırma kuralları: [Docs/Mimari.md](Docs/Mimari.md)
@@ -126,7 +137,7 @@ Mimari ve adlandırma kuralları: [Docs/Mimari.md](Docs/Mimari.md)
 | 5 | Bölgesel hasar, yelek, kanama ve travma | |
 | 6 | CQB yapay zekâsı ve akustik | |
 | 7 | Liman deposu haritası, görev akışı, performans | |
-| 8 | Paketleme, kurulum sihirbazı, GitHub Releases | |
+| 8 | Paketleme, kurulum sihirbazı, GitHub Releases | Betikler yazıldı, henüz çalıştırılmadı |
 
 ## Lisans
 

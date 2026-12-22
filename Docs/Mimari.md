@@ -45,10 +45,18 @@ EGE/
 │  │  └─ Data/                       DataAsset'ler (silah, mermi, yüzey tabloları)
 │  └─ (diğer her klasör)             Harici içerik → .gitignore
 │
-├─ Docs/                             Faz1-Kurulum.md, Asset-Listesi.md, Mimari.md
-└─ Tools/                            Check-Prereqs.ps1, InitRepo.ps1, Check-ExternalAssets.ps1,
-                                     ExternalAssets.manifest.json
-                                     (Faz 8: BuildAndPackage.ps1, Installer.iss, PublishRelease.ps1)
+├─ Docs/                             Kurulum, mimari, asset listesi, faz raporları, Yerel-Rapor.md (Bootstrap üretir)
+├─ Tools/
+│  ├─ Common.ps1                     Betiklerin ortak yardımcıları
+│  ├─ Bootstrap.ps1                  Ön koşul kurulumu + derleme + harita üretimi + doğrulama + yerel rapor
+│  ├─ Check-Prereqs.ps1              Salt okunur ortam denetimi
+│  ├─ InitRepo.ps1                   Zip'ten kurulan klasörü depoya bağlar
+│  ├─ BuildAndPackage.ps1            Win64 Shipping paketi, kurulum .exe'si, portable .zip
+│  ├─ Installer.iss                  Inno Setup betiği
+│  ├─ PublishRelease.ps1             GitHub Releases yayını
+│  ├─ Check-ExternalAssets.ps1       Harici içerik denetimi (+ ExternalAssets.manifest.json)
+│  └─ Editor/                        Editörde arayüzsüz çalışan Python betikleri (harita üretimi)
+└─ AGENTS.md                         Yerel yapay zekâ ajanı için çalışma kuralları
 ```
 
 `Source/` altındaki klasörler ilgili faz başladığında oluşur; boş sınıf önceden açılmaz. `Content/EGE/` altındaki klasörler ise repoda hazır gelir (içlerinde yalnızca `.gitkeep` vardır), editörde elle oluşturmak gerekmez.
@@ -133,7 +141,7 @@ Yüzeyler (`EGESurface::`): Concrete, Drywall, Wood, MetalThin, MetalThick, Meta
 
 ## İkili asset'ler hakkında
 
-Materyal grafikleri, Widget Blueprint'ler, Behavior Tree'ler, haritalar `.uasset` / `.umap` biçimindedir; metin olarak yazılamazlar. Her fazda bunlar için iki şey verilir: (1) işin mantığını taşıyan C++ veya HLSL kodu, (2) editörde asset'i kurmak için düğüm düğüm adım listesi. Tasarım kuralı olarak mantık mümkün olduğunca C++ tarafında tutulur; editörde yapılan iş bağlantı kurmak ve değer ayarlamakla sınırlı kalır.
+Materyal grafikleri, Widget Blueprint'ler, Behavior Tree'ler, haritalar `.uasset` / `.umap` biçimindedir; metin olarak yazılamazlar. Kural: bir asset kodla üretilebiliyorsa kodla üretilir. Mantık C++ tarafında tutulur; arayüz C++ ile kurulur; haritalar ve materyaller `Tools/Editor/` altındaki Python betikleriyle editörde arayüzsüz üretilir (`Bootstrap.ps1` çalıştırır). Editörde elle yapılması kaçınılmaz olan işler ilgili fazın kurulum belgesinde adım adım yazılır.
 
 ## Kaynaklar
 

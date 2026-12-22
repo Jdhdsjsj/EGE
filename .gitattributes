@@ -19,6 +19,7 @@
 *.uplugin   text
 *.md        text
 *.txt       text
+*.py        text
 *.editorconfig text
 
 # Windows betikleri CRLF ile çalışır.
