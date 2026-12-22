@@ -2,7 +2,7 @@
 
 Unreal Engine 5 ile geliştirilen, fotogerçekçi ve taktiksel bir **bodycam FPS** dikey dilimi. Arcade bir nişancı değil: göğüs kamerası optiği, fiziksel balistik, akustik ve yakın mesafe (CQB) yapay zekâsıyla gerçek bir vücut kamerası kaydı hissi hedefler.
 
-> **Durum: Faz 5 / 8 — hasar ve yaralanma.** Henüz oynanabilir sürüm yok. Paketleme ve yayın betikleri hazır; ilk `.exe`, proje gerçek bir Unreal Engine kurulumunda derlenip doğrulandıktan sonra yayınlanacak.
+> **Durum: Faz 6 / 8 — düşman yapay zekâsı ve ses.** Henüz oynanabilir sürüm yok. Paketleme ve yayın betikleri hazır; ilk `.exe`, proje gerçek bir Unreal Engine kurulumunda derlenip doğrulandıktan sonra yayınlanacak.
 
 ## Son sürümü indir
 
@@ -50,7 +50,7 @@ DirectX 11 desteklenmez: Nanite ve Virtual Shadow Maps, DirectX 12 gerektirir.
 | Çömelme | `Sol Ctrl` | 3 |
 | Yüzüstü yatma | `Z` | 3 |
 | Köşeden kademeli eğilme (basılı tuttukça artar) | `Q` / `E` | 3 |
-| Etkileşim: kapıyı itme | `F` | 3 |
+| Etkileşim: kapıyı itme, teslim olanı kelepçeleme | `F` | 3, 6 |
 | Kapıyı santim santim aralama / kapatma | Kapıya bakarken fare tekerleği | 3 |
 | Kapıyı tekmeleyerek kırma | `Space` | 3 |
 | Ateş | Sol tık | 4 |
@@ -143,7 +143,7 @@ Mimari ve adlandırma kuralları: [Docs/Mimari.md](Docs/Mimari.md)
 | 3 | Ağırlıklı hareket, eğilme, fiziksel kapı ve etkileşim | Yazıldı, derlenmedi |
 | 4 | Serbest nişan, prosedürel silah, balistik ve delme | Yazıldı, derlenmedi |
 | 5 | Bölgesel hasar, yelek, kanama ve travma | Yazıldı, derlenmedi |
-| 6 | CQB yapay zekâsı ve akustik | |
+| 6 | CQB yapay zekâsı ve akustik | Yazıldı, derlenmedi |
 | 7 | Liman deposu haritası, görev akışı, performans | |
 | 8 | Paketleme, kurulum sihirbazı, GitHub Releases | Betikler yazıldı, henüz çalıştırılmadı |
 

@@ -25,6 +25,7 @@ AEGEEjectedProp::AEGEEjectedProp()
 	Mesh->SetCollisionResponseToChannel(EGECollision::Projectile, ECR_Ignore);
 	Mesh->SetCollisionResponseToChannel(EGECollision::WeaponClearance, ECR_Ignore);
 	Mesh->SetNotifyRigidBodyCollision(true);
+	Mesh->SetCanEverAffectNavigation(false);
 	Mesh->SetUseCCD(true);
 
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeFinder(EGEEngineAssets::CubeMesh);

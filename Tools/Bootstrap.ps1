@@ -322,6 +322,8 @@ if ($EngineRoot) { $EditorCmd = Join-Path $EngineRoot 'Engine\Binaries\Win64\Unr
 # Tools\Editor\build_content.py bu dosyaları üretir. Oraya yeni bir üretici eklenince buraya da ekle.
 $GeneratedAssets = @(
     'Content\EGE\Camera\M_BodycamLens.uasset',
+    'Content\EGE\Audio\SW_Gunshot_Rifle_Close.uasset',
+    'Content\EGE\Audio\SW_Rain_Loop.uasset',
     'Content\EGE\Maps\Dev\L_Dev_Sandbox.umap'
 )
 $MissingAssets = @($GeneratedAssets | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:EgeRepoRoot $_) -PathType Leaf) })

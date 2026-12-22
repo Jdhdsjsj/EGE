@@ -12,6 +12,7 @@ Uretilen sahne:
     - Acik alanda, kasasi icinde kilitli bir kapi (tekme testi icin, Faz 3)
     - Alcak tavanli bir gecit (comelme ve ayaga kalkma denetimi icin, Faz 3)
     - Atis alani: farkli yuzey turlerinde dort levha ve arkalarinda beton duvar (delme testi icin, Faz 4)
+    - NavMesh sinir hacmi ve uc dusman: ikisi karanlik odada, biri binanin arkasinda (Faz 6)
     - Gunes, gokyuzu, hacimsel sis ve bulut, sinirsiz post-process hacmi
     - Sis icinde huzmesi gorunen bir spot isik
     - PlayerStart
@@ -30,6 +31,7 @@ MAP_PATH = "/Game/EGE/Maps/Dev/L_Dev_Sandbox"
 CUBE_MESH_PATH = "/Engine/BasicShapes/Cube"   # 100 x 100 x 100 cm
 DOOR_CLASS_PATH = "/Script/EGEBodycam.EGEDoor"
 BLOCK_CLASS_PATH = "/Script/EGEBodycam.EGESurfaceBlock"
+ENEMY_CLASS_PATH = "/Script/EGEBodycam.EGEEnemyCharacter"
 
 # Fiziksel yuzey turleri: Config/DefaultEngine.ini ve Source/EGEBodycam/Core/EGECollision.h ile ayni siradadir.
 SURFACE_CONCRETE = 1
@@ -60,6 +62,18 @@ CRAWL_LENGTH = 300.0
 CRAWL_WIDTH = 160.0
 CRAWL_CLEARANCE = 130.0
 CRAWL_SLAB_THICKNESS = 10.0
+
+# Dusmanlar: (etiket, konum). Z, kapsulun yari yuksekligidir (ayaklar zeminde).
+ENEMY_SPAWN_Z = 90.0
+ENEMIES = [
+    ("Enemy_Room_A", unreal.Vector(1350.0, 160.0, ENEMY_SPAWN_Z)),
+    ("Enemy_Room_B", unreal.Vector(1480.0, -170.0, ENEMY_SPAWN_Z)),
+    ("Enemy_Behind_Building", unreal.Vector(1750.0, -1100.0, ENEMY_SPAWN_Z)),
+]
+
+# NavMesh sinir hacmi: varsayilan firca 200 cm'lik kuptur; olcekle butun zemini kaplar.
+NAV_BRUSH_SIZE = 200.0
+NAV_BOUNDS_HEIGHT = 800.0
 
 # Atis alani: PlayerStart'in arkasinda (-X). Levhalar yan yana, arkalarinda beton duvar.
 RANGE_PANEL_X = -1400.0
@@ -162,6 +176,25 @@ def build_range(actor_subsystem):
     spawn_surface_block(actor_subsystem, "Range_Backstop",
                         unreal.Vector(RANGE_BACKSTOP_X, 0.0, WALL_HEIGHT / 2.0),
                         unreal.Vector(WALL_THICKNESS, backstop_width, WALL_HEIGHT), SURFACE_CONCRETE)
+
+
+def build_navigation(actor_subsystem):
+    """Yapay zekanin yurudugu alani sinirlar. NavMesh'in kendisi oyun basinda uretilir (RuntimeGeneration=Dynamic)."""
+    volume = spawn(actor_subsystem, unreal.NavMeshBoundsVolume, "NavBounds",
+                   unreal.Vector(0.0, 0.0, NAV_BOUNDS_HEIGHT / 2.0 - FLOOR_THICKNESS))
+    if volume is not None:
+        volume.set_actor_scale3d(unreal.Vector(FLOOR_SIZE / NAV_BRUSH_SIZE, FLOOR_SIZE / NAV_BRUSH_SIZE,
+                                               NAV_BOUNDS_HEIGHT / NAV_BRUSH_SIZE))
+
+
+def build_enemies(actor_subsystem):
+    enemy_class = unreal.load_class(None, ENEMY_CLASS_PATH)
+    if enemy_class is None:
+        raise RuntimeError("dusman sinifi yuklenemedi (proje derlendi mi?): " + ENEMY_CLASS_PATH)
+
+    for label, location in ENEMIES:
+        # Dusmanlar baslangicta kapiya (oyuncunun gelecegi yone, -X) bakar.
+        spawn(actor_subsystem, enemy_class, label, location, unreal.Rotator(0.0, 0.0, 180.0))
 
 
 def spawn_door(actor_subsystem, label, hinge_location, width, locked):
@@ -334,6 +367,8 @@ def build_map():
     build_doors(actor_subsystem, cube_mesh)
     build_crawl_space(actor_subsystem, cube_mesh)
     build_range(actor_subsystem)
+    build_navigation(actor_subsystem)
+    build_enemies(actor_subsystem)
     build_lighting(actor_subsystem)
 
     spawn(actor_subsystem, unreal.PlayerStart, "PlayerStart",

@@ -36,8 +36,9 @@ EGE/
 │     ├─ Ballistics/                 [Faz 4] Mermi alt sistemi, yüzey tablosu, delme, sekme, hedef arayüzü
 │     ├─ Environment/                [Faz 4] Yüzey türü taşıyan yapı bloğu (gri kutu haritalar)
 │     ├─ Health/                     [Faz 5] Sağlık bileşeni: bölgesel hasar, yelek, kanama, tedavi, baskılanma
-│     ├─ AI/                         [Faz 6] Denetleyici, algı, BT görevleri, EQS üreteçleri
-│     ├─ Audio/                      [Faz 6] Akustik bölgeler, mermi ıslığı, yüzey sesleri
+│     ├─ AI/                         [Faz 6] Düşman karakteri ve silahı, denetleyici (algı + durum makinesi),
+│     │                                       siper / kenar / kuşatma sorguları
+│     ├─ Audio/                      [Faz 6] Ses alt sistemi (olay → ses, yayılma gecikmesi, iç/dış mekân), ses ayarları
 │     └─ Mission/                    [Faz 7] Görev akışı, elektrik panosu
 │
 ├─ Content/
@@ -62,7 +63,8 @@ EGE/
 │  ├─ Installer.iss                  Inno Setup betiği
 │  ├─ PublishRelease.ps1             GitHub Releases yayını
 │  ├─ Check-ExternalAssets.ps1       Harici içerik denetimi (+ ExternalAssets.manifest.json)
-│  └─ Editor/                        Editörde arayüzsüz çalışan, ekleyici Python betikleri (materyal ve harita üretimi)
+│  └─ Editor/                        Editörde arayüzsüz çalışan, ekleyici Python betikleri (materyal, ses ve harita üretimi);
+│                                     ege_synth.py sesleri saf Python ile sentezler
 └─ AGENTS.md                         Yerel yapay zekâ ajanı için çalışma kuralları
 ```
 

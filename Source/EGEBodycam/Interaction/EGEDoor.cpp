@@ -48,6 +48,9 @@ AEGEDoor::AEGEDoor()
 	Panel->SetCollisionResponseToChannel(EGECollision::Projectile, ECR_Block);
 	Panel->SetCollisionResponseToChannel(EGECollision::WeaponClearance, ECR_Block);
 
+	// Kanat NavMesh'i oymaz: yapay zekâ kapı aralığını geçit sayar ve kapıyı kendisi iter.
+	Panel->SetCanEverAffectNavigation(false);
+
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(EGEEngineAssets::CubeMesh);
 	if (CubeMesh.Succeeded())
 	{
