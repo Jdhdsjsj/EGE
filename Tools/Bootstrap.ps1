@@ -91,6 +91,29 @@ function Install-EgePackage {
     return ($Result.Code -eq 0)
 }
 
+# Kurulu .NET Framework SDK (NETFXSDK) sürümünü döndürür; yoksa $null.
+# Editör hedefi SwarmInterface modülünü derler ve UnrealBuildTool bunun için bu kaydı arar
+# (MicrosoftPlatformSDK.TryGetNetFxSdkInstallDir). Kayıt yoksa derleme 'Could not find NetFxSDK install dir' ile durur.
+function Get-EgeNetFxSdkVersion {
+    $Roots = @(
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\NETFXSDK',
+        'HKLM:\SOFTWARE\Microsoft\Microsoft SDKs\NETFXSDK',
+        'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Microsoft SDKs\NETFXSDK',
+        'HKCU:\SOFTWARE\Microsoft\Microsoft SDKs\NETFXSDK'
+    )
+    foreach ($Root in $Roots) {
+        if (-not (Test-Path -LiteralPath $Root)) { continue }
+        foreach ($Key in @(Get-ChildItem -LiteralPath $Root -ErrorAction SilentlyContinue)) {
+            $Props = Get-ItemProperty -LiteralPath $Key.PSPath -ErrorAction SilentlyContinue
+            if (-not $Props) { continue }
+            if ($Props.PSObject.Properties.Name -notcontains 'KitsInstallationFolder') { continue }
+            $Folder = [string]$Props.KitsInstallationFolder
+            if ($Folder -and (Test-Path -LiteralPath $Folder)) { return [string]$Key.PSChildName }
+        }
+    }
+    return $null
+}
+
 # Kurulu Windows 10/11 SDK sürümlerini (küçükten büyüğe) döndürür.
 function Get-EgeWindowsSdkVersions {
     $Roots = @()
@@ -264,6 +287,25 @@ else {
 }
 $HasSdk = ($UsableSdks.Count -gt 0)
 
+# --- .NET Framework SDK ---
+$NetFxPackageId = 'Microsoft.DotNet.Framework.DeveloperPack_4'
+$NetFxVersion = Get-EgeNetFxSdkVersion
+if ($NetFxVersion) {
+    Add-Result '.NET Framework SDK' 'OK' $NetFxVersion
+}
+else {
+    if (Install-EgePackage -Id $NetFxPackageId -Name '.NET Framework Developer Pack') {
+        $NetFxVersion = Get-EgeNetFxSdkVersion
+    }
+    if ($NetFxVersion) {
+        Add-Result '.NET Framework SDK' 'KURULDU' $NetFxVersion
+    }
+    else {
+        Add-Result '.NET Framework SDK' 'HATA' "Kurulamadı. Elle: winget install --id $NetFxPackageId -e  (editör derlemesi SwarmInterface için bunu ister)"
+    }
+}
+$HasNetFx = [bool]$NetFxVersion
+
 # --- Inno Setup (yalnızca paketleme için) ---
 $Iscc = Find-EgeInnoSetup
 if ($Iscc) {
@@ -287,7 +329,7 @@ else {
     $script:HumanSteps.Add("Epic Games Launcher > Unreal Engine > Library > '+' ile $EngineVersion sürümünü kur (yalnızca Core Components yeter).")
 }
 
-$CanBuild = ($null -ne $EngineRoot) -and $HasToolchain -and $HasSdk
+$CanBuild = ($null -ne $EngineRoot) -and $HasToolchain -and $HasSdk -and $HasNetFx
 
 # =============================================================================
 Write-Step '2. Derleme (Development Editor, Win64)'
@@ -298,7 +340,7 @@ if ($SkipBuild) {
     Add-Result 'Editör derlemesi' 'ATLANDI' '-SkipBuild verildi.'
 }
 elseif (-not $CanBuild) {
-    Add-Result 'Editör derlemesi' 'ATLANDI' 'Motor, araç zinciri ya da Windows SDK eksik.'
+    Add-Result 'Editör derlemesi' 'ATLANDI' 'Motor, araç zinciri, Windows SDK ya da .NET Framework SDK eksik.'
 }
 else {
     $BuildBat = Join-Path $EngineRoot 'Engine\Build\BatchFiles\Build.bat'
