@@ -44,6 +44,9 @@ AEGEHostage::AEGEHostage()
 
 void AEGEHostage::BeginPlay()
 {
+	Mannequin->bApplyPaint = true;
+	Mannequin->Paint = MannequinPaint;
+
 	Super::BeginPlay();
 
 	BodyMesh->SetRelativeScale3D(FVector(BodySize.X, BodySize.X, BodySize.Y) / EGEEngineAssets::BasicShapeSize);

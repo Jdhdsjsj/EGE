@@ -42,6 +42,10 @@ void UEGEMannequinComponent::BeginPlay()
 
 	SetSkeletalMeshAsset(Body);
 	SetRelativeRotation(FRotator(0.0, Settings->MeshYaw, 0.0));
+	if (bApplyPaint)
+	{
+		SetVectorParameterValueOnMaterials(Settings->PaintParameter, FVector(Paint.R, Paint.G, Paint.B));
+	}
 	bReady = true;
 
 	PlayClip(IdleClip, true);

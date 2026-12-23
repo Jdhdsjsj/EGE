@@ -54,6 +54,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hostage")
 	TObjectPtr<UStaticMeshComponent> BodyMesh;
 
+	/** Rehinenin kıyafet rengi: düşmanlardan ayırt edilsin diye turuncu. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Hostage")
+	FLinearColor MannequinPaint = FLinearColor(0.60f, 0.22f, 0.03f);
+
 	/** Silahsız insan figürü; manken paketi yoksa silindir görünmeyi sürdürür. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hostage")
 	TObjectPtr<UEGEMannequinComponent> Mannequin;

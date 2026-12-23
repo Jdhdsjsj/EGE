@@ -75,6 +75,17 @@ void AEGEEnemyCharacter::ApplyPlaceholderSize()
 
 void AEGEEnemyCharacter::BeginPlay()
 {
+	// Görünüş, bileşenlerin BeginPlay'inden önce seçilir: her düşman adına göre bir kıyafet rengi ve gövde alır.
+	const UEGECharacterVisualSettings* VisualSettings = GetDefault<UEGECharacterVisualSettings>();
+	if (VisualSettings->EnemyPaints.Num() > 0)
+	{
+		const uint32 Seed = GetTypeHash(GetFName());
+		const uint32 PaintCount = static_cast<uint32>(VisualSettings->EnemyPaints.Num());
+		Mannequin->bApplyPaint = true;
+		Mannequin->Paint = VisualSettings->EnemyPaints[Seed % PaintCount];
+		Mannequin->bUseAlternateBody = ((Seed / PaintCount) % 2u) == 1u;
+	}
+
 	Super::BeginPlay();
 
 	BodyMesh->SetVectorParameterValueOnMaterials(EnemyBodyColorParameter, FVector(BodyColor.R, BodyColor.G, BodyColor.B));

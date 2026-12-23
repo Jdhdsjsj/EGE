@@ -53,6 +53,20 @@ public:
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (AllowedClasses = "/Script/Engine.AnimSequenceBase"))
 	FSoftObjectPath Death = FSoftObjectPath(TEXT("/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01.MM_Death_Front_01"));
 
+	/** Manken materyalindeki boya rengi parametresinin adı. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Mesh")
+	FName PaintParameter = TEXT("Paint Tint");
+
+	/** Düşman kıyafet renkleri (doğrusal RGB); her düşman adına göre birini alır. */
+	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Mesh")
+	TArray<FLinearColor> EnemyPaints = {
+		FLinearColor(0.020f, 0.020f, 0.025f),
+		FLinearColor(0.050f, 0.060f, 0.030f),
+		FLinearColor(0.020f, 0.030f, 0.070f),
+		FLinearColor(0.080f, 0.050f, 0.030f),
+		FLinearColor(0.100f, 0.100f, 0.100f)
+	};
+
 	/** Bu hızın (cm/sn) altında duruş, üstünde yürüyüş animasyonu oynar. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Animation", meta = (ClampMin = "0.0", Units = "cm/s"))
 	float WalkSpeedThreshold = 20.0f;
@@ -66,10 +80,10 @@ public:
 	FName WeaponBone = TEXT("hand_r");
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
-	FVector WeaponHandOffset = FVector(-4.0, 6.0, -18.0);
+	FVector WeaponHandOffset = FVector(14.0, 0.0, 0.0);
 
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")
-	FRotator WeaponHandRotation = FRotator(0.0, 90.0, 0.0);
+	FRotator WeaponHandRotation = FRotator::ZeroRotator;
 
 	/** Elde tutulan yer tutucu silahın ölçüleri (cm): uzunluk, kalınlık, yükseklik. */
 	UPROPERTY(Config, EditAnywhere, BlueprintReadOnly, Category = "Weapon")

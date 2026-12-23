@@ -39,6 +39,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mannequin")
 	bool bUseAlternateBody = false;
 
+	/** Gövdeyi Paint rengine boyar; kapalıysa materyalin kendi rengi kalır. BeginPlay'den önce ayarlanır. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mannequin")
+	bool bApplyPaint = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Mannequin", meta = (EditCondition = "bApplyPaint"))
+	FLinearColor Paint = FLinearColor::Gray;
+
 	/** Mesh yüklendi ve görünür. */
 	bool IsReady() const { return bReady; }
 

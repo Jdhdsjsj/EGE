@@ -26,7 +26,7 @@ UEGEEnvironmentSettings::UEGEEnvironmentSettings()
 	SurfaceLooks.Add(EGESurface::Concrete, MakeLook(FLinearColor(0.36f, 0.35f, 0.33f), 0.72f, 0.95f, 0.0f, 0.40f, 0.18f));
 	SurfaceLooks.Add(EGESurface::Drywall, MakeLook(FLinearColor(0.58f, 0.56f, 0.50f), 0.80f, 0.95f, 0.0f, 0.22f, 0.06f));
 	SurfaceLooks.Add(EGESurface::Wood, MakeLook(FLinearColor(0.30f, 0.19f, 0.10f), 0.55f, 0.85f, 0.0f, 0.35f, 0.30f));
-	SurfaceLooks.Add(EGESurface::MetalThin, MakeLook(FLinearColor(0.16f, 0.24f, 0.30f), 0.35f, 0.70f, 0.55f, 0.40f, 0.12f));
+	SurfaceLooks.Add(EGESurface::MetalThin, MakeLook(FLinearColor(0.085f, 0.10f, 0.12f), 0.35f, 0.70f, 0.55f, 0.40f, 0.12f));
 	SurfaceLooks.Add(EGESurface::MetalThick, MakeLook(FLinearColor(0.28f, 0.15f, 0.09f), 0.45f, 0.90f, 0.65f, 0.55f, 0.20f));
 	SurfaceLooks.Add(EGESurface::MetalGrate, MakeLook(FLinearColor(0.10f, 0.10f, 0.11f), 0.40f, 0.65f, 0.85f, 0.30f, 0.15f));
 	SurfaceLooks.Add(EGESurface::WetConcrete, MakeLook(FLinearColor(0.075f, 0.075f, 0.08f), 0.06f, 0.60f, 0.0f, 0.35f, 0.25f));
