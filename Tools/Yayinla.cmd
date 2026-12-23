@@ -9,12 +9,12 @@ if not exist "Saved" mkdir "Saved"
 if exist "Saved\%~n0-bitti.txt" del "Saved\%~n0-bitti.txt"
 where git >nul 2>&1 || set "PATH=%ProgramFiles%\Git\cmd;%PATH%"
 set "EGE_GIT_ID="
+rem Editorun Config altina yazdigi satirlar silinmez, rafa kaldirilir: git stash list ile gorulur.
 git config user.email >nul 2>&1 || set EGE_GIT_ID=-c user.name="EGE Yerel Derleme" -c user.email="ege-yerel@users.noreply.github.com"
 (
   git pull --rebase --autostash EGE main
   git add -- Content/EGE Docs/Yerel-Rapor.md
   git diff --cached --quiet || git %EGE_GIT_ID% commit -m "Yerel: uretilen icerik ve derleme raporu"
-  rem Editorun Config altina yazdigi satirlar silinmez, rafa kaldirilir (git stash list ile gorulur).
   git stash push -m yayin-oncesi -- Config
 ) > "Saved\%~n0-git.log" 2>&1
 powershell -NoProfile -ExecutionPolicy Bypass -File "Tools\PublishRelease.ps1" -Version v0.1.0 -Build > "Saved\%~n0-yayin.log" 2>&1
