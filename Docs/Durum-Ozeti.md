@@ -33,7 +33,7 @@ yapıldıktan sonra `Tools\Yayinla.cmd` üretilen içeriği commit eder, paketi 
 yüzeyler doku yerine gürültüyle üretilen bir materyal aldı, ışıklar renklendi (ayrıntı: Yerel-Denetim-Notlari, 13-16).
 Harita geometrisi yine kutulardan oluşur; doku, kıyafetli karakter modeli ve silah modeli yoktur. Megascans ve benzeri
 içerik lisans gereği depoya konamaz ve eklenmedi. Son değişiklikler (kıyafet renkleri, silah kutusunun yönü)
-bilgisayarla bağlantı kesildiği için derlenip görülmedi; `Dist\\` altındaki paket bu ikinci turdan öncesine aittir.
+bilgisayarla bağlantı kesildiği için derlenip görülmedi; `Dist\` altındaki paket bu ikinci turdan öncesine aittir.
 
 ## Fazlar
 

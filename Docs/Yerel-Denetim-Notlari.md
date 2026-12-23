@@ -76,8 +76,8 @@ bir başlığa konur.
 
 Animasyon grafiği yok: klipler tek tek oynar, aralarında harmanlama ve nişan alma eğimi yoktur. Silah hâlâ bir kutudur.
 
-Görsel denetim için: `Tools\\DeneBak.cmd` (oyuncuyu bir düşmanın karşısına taşır, `Saved\\EGE\\Smoke\\Editor\\smoke_look.png`).
-`Tools\\Tur.cmd` derlemeyi ve bu testi sırayla çalıştırır.
+Görsel denetim için: `Tools\DeneBak.cmd` (oyuncuyu bir düşmanın karşısına taşır, `Saved\EGE\Smoke\Editor\smoke_look.png`).
+`Tools\Tur.cmd` derlemeyi ve bu testi sırayla çalıştırır.
 
 ## Yayın
 
