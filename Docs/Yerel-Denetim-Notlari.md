@@ -65,6 +65,20 @@ bir başlığa konur.
 | 11 | Plan değişince harita değişmiyordu: üretici yalnızca eksik aktörleri ekliyordu. | `build_depot_map.py`, var olan aktörlerin konum ve dönüşünü plana eşitliyor. |
 | 12 | Editör her açılışta `Config/DefaultEngine.ini` dosyasına AndroidFileServer ayar bloğu yazıyordu (çalışma ağacını kirletiyordu). | Eklenti `.uproject` içinde kapatıldı. |
 
+## Karakterler ve çevre (23 Aralık, ikinci tur)
+
+| # | Değişiklik | Durum |
+|---|---|---|
+| 13 | Düşmanlar ve rehine artık insan figürü: `UEGEMannequinComponent`, motorun manken paketinden (Manny / Quinn) iskeletli gövde yükler; hıza göre tüfek duruşu, yürüyüş, koşu, ölümde ölüm animasyonu oynatır. Paket depoya girmez; `Bootstrap.ps1` onu kurulu motordan `Content/Characters/Mannequins` altına kopyalar. | Yakın görüntüde doğrulandı: figür yüklendi, tüfek duruşunda. |
+| 14 | `M_Surface`: doku kullanmayan, dünya uzayında iki ölçekli gürültüyle renk ve pürüzlülük üreten materyal; `AEGESurfaceBlock` yüzey türüne göre parametreleri uygular. Gürültü düğümünün `Position` girişine bağlantı kurulamadığı için ölçek düğümün kendi `Scale` özelliğiyle veriliyor. | Görüntüde doğrulandı: zemin ve duvarlarda leke ve doku var. |
+| 15 | Işık renkleri devreye göre (avluda sodyum sarısı, depoda soğuk beyaz, idari binada floresan); konteynerler dört boya renginde; harita üretici var olan aktörlerin özelliklerini her çalıştırmada yeniden uyguluyor. | Betik hatasız çalıştı; renkler ayrıca gözle denetlenmedi. |
+| 16 | Her düşman adına göre beş kıyafet renginden birini ve iki gövdeden birini alıyor; rehine turuncu. Yer tutucu silah kutusu elin doğrultusuna çevrildi (ilk görüntüde ele çapraz duruyordu); sac rengi koyulaştırıldı. | **Doğrulanmadı:** derleme ve görüntü testi sürerken bilgisayarla bağlantı kesildi. |
+
+Animasyon grafiği yok: klipler tek tek oynar, aralarında harmanlama ve nişan alma eğimi yoktur. Silah hâlâ bir kutudur.
+
+Görsel denetim için: `Tools\\DeneBak.cmd` (oyuncuyu bir düşmanın karşısına taşır, `Saved\\EGE\\Smoke\\Editor\\smoke_look.png`).
+`Tools\\Tur.cmd` derlemeyi ve bu testi sırayla çalıştırır.
+
 ## Yayın
 
 Bulut oturumu GitHub Releases oluşturamıyor (oturum türü için yasak) ve bu bilgisayarda GitHub CLI oturumu açık
