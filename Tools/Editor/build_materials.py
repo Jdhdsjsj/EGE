@@ -27,6 +27,18 @@ NODE_SPACING = 160
 def log(message):
     unreal.log("[EGE build_materials] " + message)
 
+def recompile_if_possible(library, material):
+    """Materyali derler; render yoksa (-nullrhi) derlemeyi atlar.
+
+    UE 5.9, render'siz editorde recompile_material cagrisini RuntimeError ile reddediyor. Dugum grafigi yine de
+    kaydedilir; shader'lar materyal gercek bir render ile ilk yuklendiginde (editor ya da cook) derlenir.
+    """
+    try:
+        library.recompile_material(material)
+    except RuntimeError as error:
+        log("materyal simdi derlenmedi (render yok), ilk yuklemede derlenecek: %s" % error)
+
+
 
 def build_glass():
     if unreal.EditorAssetLibrary.does_asset_exist(GLASS_PATH):
@@ -55,7 +67,7 @@ def build_glass():
     roughness.set_editor_property("r", GLASS_ROUGHNESS)
     library.connect_material_property(roughness, "", unreal.MaterialProperty.MP_ROUGHNESS)
 
-    library.recompile_material(material)
+    recompile_if_possible(library, material)
     if not unreal.EditorAssetLibrary.save_asset(GLASS_PATH, only_if_is_dirty=False):
         raise RuntimeError("materyal kaydedilemedi: " + GLASS_PATH)
 

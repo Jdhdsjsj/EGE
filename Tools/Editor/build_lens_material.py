@@ -59,6 +59,18 @@ ROW_HEIGHT = 90
 def log(message):
     unreal.log("[EGE build_lens_material] " + message)
 
+def recompile_if_possible(library, material):
+    """Materyali derler; render yoksa (-nullrhi) derlemeyi atlar.
+
+    UE 5.9, render'siz editorde recompile_material cagrisini RuntimeError ile reddediyor. Dugum grafigi yine de
+    kaydedilir; shader'lar materyal gercek bir render ile ilk yuklendiginde (editor ya da cook) derlenir.
+    """
+    try:
+        library.recompile_material(material)
+    except RuntimeError as error:
+        log("materyal simdi derlenmedi (render yok), ilk yuklemede derlenecek: %s" % error)
+
+
 
 def enum_value(enum_type, *names):
     """Motor surumune gore adi degisen enum degerlerinden ilk bulunani dondurur."""
@@ -142,7 +154,7 @@ def build_material():
         raise RuntimeError("Custom dugumu Emissive Color'a baglanamadi")
 
     library.layout_material_expressions(material)
-    library.recompile_material(material)
+    recompile_if_possible(library, material)
 
     if not unreal.EditorAssetLibrary.save_asset(MATERIAL_PATH, only_if_is_dirty=False):
         raise RuntimeError("materyal kaydedilemedi: " + MATERIAL_PATH)
