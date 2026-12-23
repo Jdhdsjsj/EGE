@@ -55,8 +55,6 @@ void AEGESurfaceBlock::ApplySurfaceLook()
 	static const FName RoughnessMinParameter(TEXT("RoughnessMin"));
 	static const FName RoughnessMaxParameter(TEXT("RoughnessMax"));
 	static const FName MetallicParameter(TEXT("Metallic"));
-	static const FName MacroScaleParameter(TEXT("MacroScale"));
-	static const FName FineScaleParameter(TEXT("FineScale"));
 	static const FName MacroContrastParameter(TEXT("MacroContrast"));
 	static const FName FineContrastParameter(TEXT("FineContrast"));
 
@@ -78,8 +76,6 @@ void AEGESurfaceBlock::ApplySurfaceLook()
 	Instance->SetScalarParameterValue(RoughnessMinParameter, Look.RoughnessMin);
 	Instance->SetScalarParameterValue(RoughnessMaxParameter, Look.RoughnessMax);
 	Instance->SetScalarParameterValue(MetallicParameter, Look.Metallic);
-	Instance->SetScalarParameterValue(MacroScaleParameter, Look.MacroScale);
-	Instance->SetScalarParameterValue(FineScaleParameter, Look.FineScale);
 	Instance->SetScalarParameterValue(MacroContrastParameter, Look.MacroContrast);
 	Instance->SetScalarParameterValue(FineContrastParameter, Look.FineContrast);
 }

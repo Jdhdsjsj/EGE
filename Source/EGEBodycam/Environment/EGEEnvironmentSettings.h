@@ -26,13 +26,6 @@ struct FEGESurfaceLook
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float Metallic = 0.0f;
 
-	/** İri lekelerin ve ince dokunun dünya uzayındaki sıklığı (1/cm). */
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.0"))
-	float MacroScale = 0.004f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.0"))
-	float FineScale = 0.08f;
-
 	/** Desenin rengi ne kadar koyulaştırdığı (0 = düz renk). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Look", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float MacroContrast = 0.35f;
