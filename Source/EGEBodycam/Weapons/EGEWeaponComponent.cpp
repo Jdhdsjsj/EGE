@@ -2,6 +2,7 @@
 
 #include "Weapons/EGEWeaponComponent.h"
 
+#include "Core/EGEUnits.h"
 #include "EGEBodycam.h"
 #include "Ballistics/EGEProjectileSubsystem.h"
 #include "Camera/EGEBodycamComponent.h"
@@ -27,7 +28,6 @@
 
 namespace
 {
-	constexpr float SecondsPerMinute = 60.0f;
 	constexpr float ArcMinutesPerDegree = 60.0f;
 
 	// El titremesi yatayda dikeyin yarı frekansında salınır: namlu ucu yatık bir sekiz çizer.
@@ -703,7 +703,7 @@ void UEGEWeaponComponent::UpdateFiring(const float DeltaTime)
 		return;
 	}
 
-	const float ShotInterval = SecondsPerMinute / Data.RoundsPerMinute;
+	const float ShotInterval = EGEUnits::SecondsPerMinute / Data.RoundsPerMinute;
 	if (TimeSinceShot < ShotInterval || !CanFire())
 	{
 		return;

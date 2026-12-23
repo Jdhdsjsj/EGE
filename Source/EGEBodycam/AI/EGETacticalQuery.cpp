@@ -2,6 +2,7 @@
 
 #include "AI/EGETacticalQuery.h"
 
+#include "Core/EGEUnits.h"
 #include "CollisionQueryParams.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
@@ -10,7 +11,6 @@
 
 namespace
 {
-	constexpr float CmPerMeter = 100.0f;
 
 	FVector AtChest(const FVector& GroundLocation, const float ChestHeight)
 	{
@@ -20,7 +20,8 @@ namespace
 	/** Noktayı yürünebilir zemine oturtur. */
 	bool ProjectToNav(const UWorld* World, const FVector& Point, const FVector& Extent, FVector& OutLocation)
 	{
-		const UNavigationSystemV1* Navigation = UNavigationSystemV1::GetCurrent(World);
+		// ProjectPointToNavigation const bir üye değil; sorgu dünyayı değiştirmediği için const burada kaldırılır.
+		UNavigationSystemV1* Navigation = FNavigationSystem::GetCurrent<UNavigationSystemV1>(const_cast<UWorld*>(World));
 		FNavLocation Projected;
 		if (Navigation == nullptr || !Navigation->ProjectPointToNavigation(Point, Projected, Extent))
 		{
@@ -111,7 +112,7 @@ bool EGETacticalQuery::FindCover(const UWorld* World, const AActor* Querier, con
 				continue;
 			}
 
-			float Score = -static_cast<float>(FVector::Dist2D(Origin, Candidate)) / CmPerMeter * Settings.DistancePenaltyPerMeter;
+			float Score = -static_cast<float>(FVector::Dist2D(Origin, Candidate)) / EGEUnits::CmPerMeter * Settings.DistancePenaltyPerMeter;
 
 			FVector PeekPoint;
 			if (FindPeekPoint(World, Querier, Threat, Candidate, ThreatLocation, Settings, PeekPoint))

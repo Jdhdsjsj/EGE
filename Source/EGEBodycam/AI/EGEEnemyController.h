@@ -264,7 +264,7 @@ private:
 	void UpdateFire();
 	void Surrender();
 
-	bool MoveTo(const FVector& Location, bool bSprint);
+	bool NavigateTo(const FVector& Location, bool bSprint);
 	bool HasArrived() const;
 	bool CanSeeTarget() const;
 

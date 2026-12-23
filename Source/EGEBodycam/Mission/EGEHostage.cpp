@@ -13,7 +13,7 @@
 
 namespace
 {
-	const FName PlaceholderColorParameter(TEXT("Color"));
+	const FName HostageBodyColorParameter(TEXT("Color"));
 }
 
 AEGEHostage::AEGEHostage()
@@ -40,7 +40,7 @@ void AEGEHostage::BeginPlay()
 	Super::BeginPlay();
 
 	BodyMesh->SetRelativeScale3D(FVector(BodySize.X, BodySize.X, BodySize.Y) / EGEEngineAssets::BasicShapeSize);
-	BodyMesh->SetVectorParameterValueOnMaterials(PlaceholderColorParameter, FVector(BodyColor.R, BodyColor.G, BodyColor.B));
+	BodyMesh->SetVectorParameterValueOnMaterials(HostageBodyColorParameter, FVector(BodyColor.R, BodyColor.G, BodyColor.B));
 }
 
 bool AEGEHostage::IsAlive() const

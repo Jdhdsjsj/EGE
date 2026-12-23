@@ -17,7 +17,7 @@
 namespace
 {
 	// Motorun temel şekil materyalindeki renk parametresi.
-	const FName PlaceholderColorParameter(TEXT("Color"));
+	const FName EnemyBodyColorParameter(TEXT("Color"));
 }
 
 AEGEEnemyCharacter::AEGEEnemyCharacter(const FObjectInitializer& ObjectInitializer)
@@ -71,7 +71,7 @@ void AEGEEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	BodyMesh->SetVectorParameterValueOnMaterials(PlaceholderColorParameter, FVector(BodyColor.R, BodyColor.G, BodyColor.B));
+	BodyMesh->SetVectorParameterValueOnMaterials(EnemyBodyColorParameter, FVector(BodyColor.R, BodyColor.G, BodyColor.B));
 	Health->OnVitalStateChanged.AddUObject(this, &AEGEEnemyCharacter::HandleVitalStateChanged);
 }
 

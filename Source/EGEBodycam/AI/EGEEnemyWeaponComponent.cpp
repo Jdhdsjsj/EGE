@@ -2,17 +2,13 @@
 
 #include "AI/EGEEnemyWeaponComponent.h"
 
+#include "Core/EGEUnits.h"
 #include "Ballistics/EGEProjectileSubsystem.h"
 #include "Core/EGENoiseSubsystem.h"
 
 #include "Components/PointLightComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
-
-namespace
-{
-	constexpr float SecondsPerMinute = 60.0f;
-}
 
 UEGEEnemyWeaponComponent::UEGEEnemyWeaponComponent()
 {
@@ -126,7 +122,7 @@ void UEGEEnemyWeaponComponent::TickComponent(const float DeltaTime, const ELevel
 	--ShotsLeftInBurst;
 	if (ShotsLeftInBurst > 0)
 	{
-		TimeUntilNextShot = SecondsPerMinute / RoundsPerMinute;
+		TimeUntilNextShot = EGEUnits::SecondsPerMinute / RoundsPerMinute;
 	}
 	else
 	{

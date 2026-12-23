@@ -2,6 +2,7 @@
 
 #include "UI/EGEBodycamOverlayWidget.h"
 
+#include "Core/EGEUnits.h"
 #include "Camera/EGEBodycamSettings.h"
 #include "Mission/EGEMissionSubsystem.h"
 #include "Weapons/EGEWeaponComponent.h"
@@ -36,7 +37,6 @@ namespace
 	constexpr float LineSpacing = 2.0f;
 
 	constexpr int32 MinutesPerHour = 60;
-	constexpr float SecondsPerMinute = 60.0f;
 	constexpr float FullPercent = 100.0f;
 
 	const FAnchors TopRightAnchor(1.0f, 0.0f, 1.0f, 0.0f);
@@ -266,7 +266,7 @@ void UEGEBodycamOverlayWidget::RefreshBattery()
 	}
 
 	const UEGEBodycamSettings* Settings = GetDefault<UEGEBodycamSettings>();
-	const float DrainedPercent = ElapsedSeconds / (Settings->BatteryLifeMinutes * SecondsPerMinute) * FullPercent;
+	const float DrainedPercent = ElapsedSeconds / (Settings->BatteryLifeMinutes * EGEUnits::SecondsPerMinute) * FullPercent;
 	const int32 Percent = FMath::Clamp(FMath::RoundToInt32(Settings->BatteryStartPercent - DrainedPercent), 0, 100);
 	if (Percent == LastShownBattery)
 	{

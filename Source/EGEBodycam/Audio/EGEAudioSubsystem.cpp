@@ -2,6 +2,7 @@
 
 #include "Audio/EGEAudioSubsystem.h"
 
+#include "Core/EGEUnits.h"
 #include "EGEBodycam.h"
 #include "Ballistics/EGEBallisticsSettings.h"
 #include "Ballistics/EGEProjectileSubsystem.h"
@@ -23,8 +24,6 @@
 
 namespace
 {
-	constexpr float CmPerMeter = 100.0f;
-	constexpr float SecondsPerMinute = 60.0f;
 
 	// Yankı etkinleştirilirken kullanılan etiket ve öncelik.
 	const FName AcousticsReverbTag(TEXT("EGEAcoustics"));
@@ -246,7 +245,7 @@ void UEGEAudioSubsystem::PlayAt(const EEGESound Sound, const FVector& Location, 
 	FVector Listener;
 	if (bPropagate && GetListenerLocation(Listener))
 	{
-		const float SpeedOfSound = GetDefault<UEGEBallisticsSettings>()->SpeedOfSound * CmPerMeter;
+		const float SpeedOfSound = GetDefault<UEGEBallisticsSettings>()->SpeedOfSound * EGEUnits::CmPerMeter;
 		Delay = SpeedOfSound > 0.0f ? static_cast<float>(FVector::Dist(Listener, Location)) / SpeedOfSound : 0.0f;
 	}
 
@@ -470,7 +469,7 @@ void UEGEAudioSubsystem::UpdateBody(const float DeltaTime)
 		const float Range = FMath::Max(Settings->HeartbeatFullRate - Settings->HeartbeatAudibleRate, 1.0f);
 		const float Level = FMath::Clamp((HeartRate - Settings->HeartbeatAudibleRate) / Range, 0.0f, 1.0f);
 		Play2D(EEGESound::Heartbeat, Level * Settings->HeartbeatVolume);
-		HeartbeatTimer = SecondsPerMinute / HeartRate;
+		HeartbeatTimer = EGEUnits::SecondsPerMinute / HeartRate;
 	}
 
 	// --- Kulak çınlaması ---

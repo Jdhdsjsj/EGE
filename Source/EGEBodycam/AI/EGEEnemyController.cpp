@@ -230,7 +230,7 @@ float AEGEEnemyController::GetAimErrorScale() const
 	return Scale;
 }
 
-bool AEGEEnemyController::MoveTo(const FVector& Location, const bool bSprint)
+bool AEGEEnemyController::NavigateTo(const FVector& Location, const bool bSprint)
 {
 	if (UEGECharacterMovementComponent* Movement = Enemy->GetEGEMovement())
 	{
@@ -349,7 +349,7 @@ void AEGEEnemyController::InvestigateLocation(const FVector& Location, const boo
 		// Acil değilse sessizce yaklaşır.
 		Movement->SetWantsSlowWalk(!bUrgent);
 	}
-	MoveTo(Location, false);
+	NavigateTo(Location, false);
 	SetFocalPoint(Location + FVector(0.0, 0.0, AimHeight));
 
 	if (bUrgent)
@@ -521,7 +521,7 @@ void AEGEEnemyController::TickSenses()
 			bTargetVisible = false;
 			bHasLastKnownLocation = false;
 			SetState(EEGEEnemyState::Idle);
-			MoveTo(HomeLocation, false);
+			NavigateTo(HomeLocation, false);
 			return;
 		}
 
@@ -668,7 +668,7 @@ void AEGEEnemyController::TickInvestigate(const float DeltaSeconds)
 		}
 		ClearFocus(EAIFocusPriority::Gameplay);
 		SetState(EEGEEnemyState::Idle);
-		MoveTo(HomeLocation, false);
+		NavigateTo(HomeLocation, false);
 	}
 }
 
@@ -701,7 +701,7 @@ void AEGEEnemyController::TickSearch(const float DeltaSeconds)
 		Target = nullptr;
 		bHasLastKnownLocation = false;
 		SetState(EEGEEnemyState::Idle);
-		MoveTo(HomeLocation, false);
+		NavigateTo(HomeLocation, false);
 		return;
 	}
 
@@ -712,7 +712,7 @@ void AEGEEnemyController::TickSearch(const float DeltaSeconds)
 		const UNavigationSystemV1* Navigation = UNavigationSystemV1::GetCurrent(GetWorld());
 		if (Navigation != nullptr && Navigation->GetRandomReachablePointInRadius(LastKnownLocation, SearchRadius, Next))
 		{
-			MoveTo(Next.Location, false);
+			NavigateTo(Next.Location, false);
 		}
 	}
 }
@@ -767,7 +767,7 @@ void AEGEEnemyController::TickCombat(const float DeltaSeconds)
 	{
 		SetState(EEGEEnemyState::Search);
 		Say(EEGECallout::Searching);
-		MoveTo(LastKnownLocation, false);
+		NavigateTo(LastKnownLocation, false);
 	}
 }
 
@@ -805,7 +805,7 @@ void AEGEEnemyController::DecideCombatAction()
 				CoverLocation = Cover;
 				bHasCover = true;
 				SetCombatAction(EEGECombatAction::TakeCover);
-				MoveTo(Cover, true);
+				NavigateTo(Cover, true);
 				return;
 			}
 		}
@@ -819,7 +819,7 @@ void AEGEEnemyController::DecideCombatAction()
 				bHasCover = false;
 				SetCombatAction(EEGECombatAction::Flank);
 				Say(EEGECallout::Flanking);
-				MoveTo(Flank, true);
+				NavigateTo(Flank, true);
 				return;
 			}
 		}
@@ -844,7 +844,7 @@ void AEGEEnemyController::DecideCombatAction()
 			if (!bWeaponDown && Health->GetSuppression() <= SuppressionCoverThreshold && FMath::FRand() < PeekChance)
 			{
 				SetCombatAction(EEGECombatAction::Engage);
-				MoveTo(Peek, false);
+				NavigateTo(Peek, false);
 			}
 		}
 		return;
@@ -859,7 +859,7 @@ void AEGEEnemyController::DecideCombatAction()
 			CoverLocation = Cover;
 			bHasCover = true;
 			SetCombatAction(EEGECombatAction::TakeCover);
-			MoveTo(Cover, true);
+			NavigateTo(Cover, true);
 		}
 	}
 }

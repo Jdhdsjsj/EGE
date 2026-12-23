@@ -2,6 +2,7 @@
 
 #include "Camera/EGECameraMotionComponent.h"
 
+#include "Core/EGEUnits.h"
 #include "Engine/HitResult.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -16,7 +17,6 @@ namespace
 	// Bir adım döngüsünde iki ayak basışı vardır: fazın 0 ve 0.5 noktaları.
 	constexpr float SecondFootfallPhase = 0.5f;
 
-	constexpr float SecondsPerMinute = 60.0f;
 }
 
 UEGECameraMotionComponent::UEGECameraMotionComponent()
@@ -142,7 +142,7 @@ void UEGECameraMotionComponent::UpdateSteps(const float DeltaTime, FVector& OutR
 void UEGECameraMotionComponent::UpdateBreathing(const float DeltaTime, FVector& OutRotationTarget, FVector& OutLocationTarget)
 {
 	const float BreathsPerMinute = FMath::Lerp(RestBreathsPerMinute, ExertedBreathsPerMinute, Exertion);
-	BreathPhase = FMath::Frac(BreathPhase + BreathsPerMinute / SecondsPerMinute * DeltaTime);
+	BreathPhase = FMath::Frac(BreathPhase + BreathsPerMinute / EGEUnits::SecondsPerMinute * DeltaTime);
 
 	const float Breath = FMath::Sin(BreathPhase * 2.0f * UE_PI);
 	OutRotationTarget.X += Breath * FMath::Lerp(RestBreathPitchDegrees, ExertedBreathPitchDegrees, Exertion);

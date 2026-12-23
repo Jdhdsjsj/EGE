@@ -2,6 +2,7 @@
 
 #include "Health/EGEHealthComponent.h"
 
+#include "Core/EGEUnits.h"
 #include "Ballistics/EGEBallisticsSettings.h"
 #include "Ballistics/EGEProjectileSubsystem.h"
 #include "Camera/EGEBodycamComponent.h"
@@ -21,7 +22,6 @@
 
 namespace
 {
-	constexpr float SecondsPerMinute = 60.0f;
 
 	int32 ToIndex(const EEGEBodyRegion Region)
 	{
@@ -620,7 +620,7 @@ void UEGEHealthComponent::UpdateEffects(const float DeltaTime)
 
 	// --- Nabız ---
 	HeartRate = IsAlive() ? FMath::Lerp(RestingHeartRate, MaxHeartRate, Stress) : 0.0f;
-	HeartPhase = FMath::Fmod(HeartPhase + DeltaTime * HeartRate / SecondsPerMinute * 2.0f * UE_PI, 2.0f * UE_PI);
+	HeartPhase = FMath::Fmod(HeartPhase + DeltaTime * HeartRate / EGEUnits::SecondsPerMinute * 2.0f * UE_PI, 2.0f * UE_PI);
 	const float Pulse = FMath::Pow(FMath::Max(0.0f, FMath::Sin(HeartPhase)), PulseSharpness);
 
 	// --- Görüş: kenarlar kararır, renk solar; her nabız vuruşunda bir an daha daralır ---

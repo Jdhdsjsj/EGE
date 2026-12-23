@@ -2,6 +2,7 @@
 
 #include "Ballistics/EGEProjectileSubsystem.h"
 
+#include "Core/EGEUnits.h"
 #include "Ballistics/EGEBallisticsSettings.h"
 #include "Ballistics/EGEBulletTarget.h"
 #include "Core/EGECollision.h"
@@ -16,7 +17,6 @@
 
 namespace
 {
-	constexpr float CmPerMeter = 100.0f;
 	constexpr float GramsPerKilogram = 1000.0f;
 	constexpr float MmPerMeter = 1000.0f;
 
@@ -34,7 +34,7 @@ namespace
 	float GetSpeedForEnergy(const FEGEAmmoSpec& Ammo, const float EnergyJoules)
 	{
 		const float MassKg = Ammo.MassGrams / GramsPerKilogram;
-		return FMath::Sqrt(2.0f * FMath::Max(EnergyJoules, 0.0f) / MassKg) * CmPerMeter;
+		return FMath::Sqrt(2.0f * FMath::Max(EnergyJoules, 0.0f) / MassKg) * EGEUnits::CmPerMeter;
 	}
 }
 
@@ -58,7 +58,7 @@ void UEGEProjectileSubsystem::FireBullet(const FEGEAmmoSpec& Ammo, const FVector
 
 	FBullet Bullet;
 	Bullet.Position = Origin;
-	Bullet.Velocity = UnitDirection * (Ammo.MuzzleVelocityMps * CmPerMeter);
+	Bullet.Velocity = UnitDirection * (Ammo.MuzzleVelocityMps * EGEUnits::CmPerMeter);
 	Bullet.Ammo = Ammo;
 	Bullet.Instigator = Instigator;
 	PendingBullets.Add(Bullet);
@@ -143,12 +143,12 @@ bool UEGEProjectileSubsystem::StepBullet(FBullet& Bullet, const float DeltaTime,
 
 	// --- Hava direnci ve yerçekimi ---
 	const float SpeedCm = static_cast<float>(Bullet.Velocity.Size());
-	const float SpeedMps = SpeedCm / CmPerMeter;
+	const float SpeedMps = SpeedCm / EGEUnits::CmPerMeter;
 	const float MassKg = Bullet.Ammo.MassGrams / GramsPerKilogram;
 	const float DragDecelerationMps2 = 0.5f * Settings.AirDensity * Bullet.Ammo.DragCoefficient * GetCrossSectionArea(Bullet.Ammo) * SpeedMps * SpeedMps / MassKg;
 
 	const FVector OldVelocity = Bullet.Velocity;
-	const FVector Acceleration = -OldVelocity.GetSafeNormal() * (DragDecelerationMps2 * CmPerMeter) + FVector(0.0, 0.0, -Settings.Gravity);
+	const FVector Acceleration = -OldVelocity.GetSafeNormal() * (DragDecelerationMps2 * EGEUnits::CmPerMeter) + FVector(0.0, 0.0, -Settings.Gravity);
 	Bullet.Velocity = OldVelocity + Acceleration * DeltaTime;
 
 	// Yol, eski ve yeni hızın ortalamasıyla alınır.
@@ -209,7 +209,7 @@ bool UEGEProjectileSubsystem::StepBullet(FBullet& Bullet, const float DeltaTime,
 		Bullet.Position = ResumePoint;
 	}
 
-	const float FinalSpeedMps = static_cast<float>(Bullet.Velocity.Size()) / CmPerMeter;
+	const float FinalSpeedMps = static_cast<float>(Bullet.Velocity.Size()) / EGEUnits::CmPerMeter;
 	return FinalSpeedMps >= Settings.MinSpeed && Bullet.Ammo.GetEnergyJoules(FinalSpeedMps) >= Settings.MinEnergy;
 }
 
@@ -247,7 +247,7 @@ bool UEGEProjectileSubsystem::ResolveImpact(FBullet& Bullet, const FHitResult& H
 {
 	const FVector Direction = Bullet.Velocity.GetSafeNormal();
 	const float SpeedCm = static_cast<float>(Bullet.Velocity.Size());
-	const float SpeedMps = SpeedCm / CmPerMeter;
+	const float SpeedMps = SpeedCm / EGEUnits::CmPerMeter;
 	const float Energy = Bullet.Ammo.GetEnergyJoules(SpeedMps);
 
 	AActor* HitActor = Hit.GetActor();
@@ -375,7 +375,7 @@ void UEGEProjectileSubsystem::CheckFlybys(FBullet& Bullet, const FVector& Segmen
 		return;
 	}
 
-	const float SpeedMps = static_cast<float>(Bullet.Velocity.Size()) / CmPerMeter;
+	const float SpeedMps = static_cast<float>(Bullet.Velocity.Size()) / EGEUnits::CmPerMeter;
 	for (const TWeakObjectPtr<AActor>& ListenerPtr : FlybyListeners)
 	{
 		AActor* Listener = ListenerPtr.Get();
