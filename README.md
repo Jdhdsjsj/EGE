@@ -2,7 +2,7 @@
 
 Unreal Engine 5 ile geliştirilen, fotogerçekçi ve taktiksel bir **bodycam FPS** dikey dilimi. Arcade bir nişancı değil: göğüs kamerası optiği, fiziksel balistik, akustik ve yakın mesafe (CQB) yapay zekâsıyla gerçek bir vücut kamerası kaydı hissi hedefler.
 
-> **Durum: Faz 1-7'nin kodu yazıldı; hiçbiri henüz Unreal Engine ile derlenmedi.** Oynanabilir sürüm yok. Derleme, hata düzeltme, paketleme ve ilk `.exe` yayını yerel makinede yapılacak; güncel durum [Docs/Durum-Ozeti.md](Docs/Durum-Ozeti.md) içinde. Oyun gri kutu bir haritada ve yer tutucu seslerle çalışacak biçimde yazıldı; fotogerçekçi görüntü için Megascans / Fab asset'lerinin editörde eklenmesi gerekir.
+> **Durum (23 Aralık 2026): Faz 1-7 Unreal Engine 5.9 ile derlendi ve Win64 Shipping olarak paketlendi.** Paketlenmiş oyun gerçek render ile açılıp 90 saniye çalıştı ve hatasız kapandı; bir insan tarafından baştan sona oynanmadı. Görseller yer tutucudur (gri kutular). GitHub Releases yayını, bilgisayarda GitHub CLI oturumu açılmasını bekliyor. Ayrıntı: [Docs/Durum-Ozeti.md](Docs/Durum-Ozeti.md), [Docs/Yerel-Denetim-Notlari.md](Docs/Yerel-Denetim-Notlari.md).
 
 ## Son sürümü indir
 

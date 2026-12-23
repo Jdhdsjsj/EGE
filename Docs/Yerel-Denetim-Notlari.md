@@ -55,6 +55,21 @@ bir başlığa konur.
   görev alt sistemi depo haritasında başladı.
 - `BuildCookRun` Win64 Shipping: cook `0 error(s), 0 warning(s)`; kurulum ve portable arşiv üretildi.
 
+## Duman testi ve oynanış
+
+`Tools/SmokeTest.ps1`, oyunu `-EGESmoke=<saniye>` ile başlatır: oyun o kadar çalışır, üç ekran görüntüsü alır, kapanır.
+
+| # | Bulgu | Düzeltme |
+|---|---|---|
+| 10 | Girdisiz oyuncu her turda ~20 saniyede vuruldu ve görev yeniden başladı. Başlangıç noktası avlu lambasının altında, avlu nöbetçisi 32 m ötede ve oyuncuya dönüktü. | `Enemy_Yard` kapıya sırtı dönük başlıyor (`depot_plan.py`). İkinci testte oyuncu 120 saniye hayatta kaldı. |
+| 11 | Plan değişince harita değişmiyordu: üretici yalnızca eksik aktörleri ekliyordu. | `build_depot_map.py`, var olan aktörlerin konum ve dönüşünü plana eşitliyor. |
+| 12 | Editör her açılışta `Config/DefaultEngine.ini` dosyasına AndroidFileServer ayar bloğu yazıyordu (çalışma ağacını kirletiyordu). | Eklenti `.uproject` içinde kapatıldı. |
+
+## Yayın
+
+Bulut oturumu GitHub Releases oluşturamıyor (oturum türü için yasak) ve bu bilgisayarda GitHub CLI oturumu açık
+değil. Yayın için: bir terminalde `gh auth login`, ardından `Tools\Yayinla.cmd`.
+
 ## Buluttaki statik denetim
 
 `cxxcheck` (elle yazılmış sahte Unreal başlıklarıyla sözdizimi denetimi) gerçek derleyici varken yetkili değildir ve

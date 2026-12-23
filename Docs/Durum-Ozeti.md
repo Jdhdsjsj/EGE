@@ -1,25 +1,48 @@
 # Durum özeti
 
-- **Tarih:** 22 Aralık 2026
+- **Tarih:** 23 Aralık 2026
 - **Depo:** `Jdhdsjsj/EGE`, dal `main`
 
 ## Kısaca
 
-Faz 1'den Faz 7'ye kadar bütün sistemlerin kodu, betikleri ve belgeleri yazıldı ve `main` dalında. Faz 8'in paketleme ve yayın betikleri de hazır. **Hiçbir satır henüz Unreal Engine ile derlenmedi, editörde çalıştırılmadı, paketlenmedi.** Bulut ortamında motor, Visual Studio ve Windows yok; bu işler yerel makinede, `AGENTS.md` uygulanarak yapılacak.
+**23 Aralık 2026:** Faz 1-7'nin kodu Unreal Engine 5.9.0 ile derlendi (`EGEBodycamEditor Win64 Development` ve
+`EGEBodycam Win64 Shipping`), içerik betikleri çalıştı, oyun paketlendi. Gerçek makinede bulunan dokuz sorun ve
+düzeltmeleri [Yerel-Denetim-Notlari.md](Yerel-Denetim-Notlari.md) içinde.
 
-Oyun derlendiğinde şunu vermesi beklenir: gri kutu bir liman deposu haritasında, yer tutucu seslerle, başından sonuna oynanabilen bir görev. **Fotogerçekçi görüntü bu depoda yok**: Megascans / Fab asset'leri editörde, Epic hesabıyla eklenir ve lisansları ham dosyaların herkese açık bu depoya konmasına izin vermez.
+Doğrulananlar:
+
+- Derleme: UHT hatasız; derleyici dört tür hata verdi, hepsi düzeltildi; `Result: Succeeded`.
+- İçerik: 29 ses, iki materyal, geliştirme haritası (36 aktör), görev haritası (185 aktör).
+- Arayüzsüz çalışma: `[Validation] Project configuration OK (0 problems)`.
+- Paket: cook `0 error(s), 0 warning(s)`; `EGE-Bodycam-v0.1.0-Setup.exe` (339 MB), `EGE-Bodycam-v0.1.0-Portable.zip` (361 MB).
+- Duman testi (`Tools/SmokeTest.ps1`): hem geliştirme ikilisi hem paketlenmiş Shipping ikilisi gerçek render ile açıldı,
+  ekran görüntüsü aldı ve 0 koduyla kapandı. Gövde kamerası arayüzü, mercek materyali, sis, aydınlatma ve görev
+  telsiz mesajları görüntülerde ve günlükte görüldü.
+
+Doğrulanmayanlar:
+
+- Oyun bir insan tarafından oynanmadı: tuşlar, nişan, atış, kapılar, tedavi, rehine ve görev sonu elle sınanmadı.
+- Kare hızı ölçülmedi. Sesler dinlenmedi.
+- İlk duman testinde girdisiz oyuncu ~20 saniyede vuruluyordu (başlangıç, avlu nöbetçisinin görüş konisindeydi);
+  nöbetçi çevrildi ve ikinci testte oyuncu 120 saniye hayatta kaldı. Zorluk dengesi bunun dışında sınanmadı.
+
+Bekleyen tek adım yayın: bu bilgisayarda `gh auth status` "not logged into any GitHub hosts" diyor. `gh auth login`
+yapıldıktan sonra `Tools\Yayinla.cmd` üretilen içeriği commit eder, paketi yeniden üretir ve Releases'a yükler.
+
+**Fotogerçekçi görüntü bu depoda yok**: harita gri kutulardan, düşmanlar silindirlerden oluşur; doku, karakter ve
+silah modeli yoktur. Megascans ve benzeri içerik lisans gereği depoya konamaz ve henüz eklenmedi.
 
 ## Fazlar
 
 | Faz | Kapsam | Commit | Rapor | Durum |
 |---|---|---|---|---|
-| 1 | Proje iskeleti, render / girdi / ses ayarları, Git + LFS | `c84337f` | [Faz1-Rapor](Faz1-Rapor.md) | Yazıldı, derlenmedi |
+| 1 | Proje iskeleti, render / girdi / ses ayarları, Git + LFS | `c84337f` | [Faz1-Rapor](Faz1-Rapor.md) | Derlendi (UE 5.9), paketlendi |
 | — | Yerel otomasyon ve yayın hattı (Faz 8 betikleri) | `070f455` | [AGENTS.md](../AGENTS.md) | Yazıldı; `InitRepo`, `Check-Prereqs`, `Check-ExternalAssets` gerçek PowerShell 5.1'de çalıştırıldı, diğerleri çalıştırılmadı |
-| 2 | Gövde kamerası: lens, pozlama, sarsıntı, REC damgası | `40bb41e` | [Faz2-Rapor](Faz2-Rapor.md) | Yazıldı, derlenmedi |
-| 3 | Ağırlıklı hareket, eğilme, etkileşim, fiziksel kapı | `27dad7a` | [Faz3-Rapor](Faz3-Rapor.md) | Yazıldı, derlenmedi |
-| 4 | Serbest nişan, silah, fiziksel balistik, delme / sekme | `3173f61` | [Faz4-Rapor](Faz4-Rapor.md) | Yazıldı, derlenmedi |
-| 5 | Bölgesel hasar, yelek, kanama, tedavi, travma | `6e9cb95` | [Faz5-Rapor](Faz5-Rapor.md) | Yazıldı, derlenmedi |
-| 6 | Düşman yapay zekâsı, ses | `6b9e93d` | [Faz6-Rapor](Faz6-Rapor.md) | Yazıldı, derlenmedi |
+| 2 | Gövde kamerası: lens, pozlama, sarsıntı, REC damgası | `40bb41e` | [Faz2-Rapor](Faz2-Rapor.md) | Derlendi (UE 5.9), paketlendi |
+| 3 | Ağırlıklı hareket, eğilme, etkileşim, fiziksel kapı | `27dad7a` | [Faz3-Rapor](Faz3-Rapor.md) | Derlendi (UE 5.9), paketlendi |
+| 4 | Serbest nişan, silah, fiziksel balistik, delme / sekme | `3173f61` | [Faz4-Rapor](Faz4-Rapor.md) | Derlendi (UE 5.9), paketlendi |
+| 5 | Bölgesel hasar, yelek, kanama, tedavi, travma | `6e9cb95` | [Faz5-Rapor](Faz5-Rapor.md) | Derlendi (UE 5.9), paketlendi |
+| 6 | Düşman yapay zekâsı, ses | `6b9e93d` | [Faz6-Rapor](Faz6-Rapor.md) | Derlendi (UE 5.9), paketlendi |
 | 7 | Görev haritası, şalter, cam, lamba, rehine, görev akışı | `ae1cc12` | [Faz7-Rapor](Faz7-Rapor.md) | Yazıldı, derlenmedi; performans ölçülmedi |
 | 8 | Paketleme, kurulum `.exe`'si, GitHub Releases | `070f455` | [AGENTS.md](../AGENTS.md) | Betikler yazıldı, çalıştırılmadı |
 
