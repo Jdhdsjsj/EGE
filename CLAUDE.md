@@ -14,7 +14,7 @@ Proje sahibi elle komut çalıştırmıyor ve ara onay vermek istemiyor. Windows
 3. Derleme ya da betik hatası çıkarsa kök nedenini düzelt ve yeniden çalıştır; çıkış kodu 0 olana kadar sürdür.
    36 `.cpp` dosyasının hiçbiri gerçek Unreal başlıklarına karşı derlenmedi: hata çıkması beklenir.
    Bağımlılık sırası ve Unreal Engine 5.9 notları `AGENTS.md` içinde.
-4. Her düzeltmeyi `Docs/Faz<N>-Denetim-Notlari.md` dosyasına yaz; `Docs/Yerel-Rapor.md` dosyasını `Bootstrap.ps1` üretir.
+4. Her düzeltmeyi `Docs/Yerel-Denetim-Notlari.md` dosyasına yaz; `Docs/Yerel-Rapor.md` dosyasını `Bootstrap.ps1` üretir.
    Düzeltmeleri ve `Content/EGE/` altında üretilen asset'leri commit edip `main` dalına gönder.
 5. `powershell -NoProfile -ExecutionPolicy Bypass -File .\Tools\PublishRelease.ps1 -Version v0.1.0 -Build` ile paketle
    ve GitHub Releases'a yükle. Kurulum dosyası 2 GiB sınırını aşarsa `BuildAndPackage.ps1` parçalı kurulum üretir.

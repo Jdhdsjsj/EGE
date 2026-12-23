@@ -1,0 +1,61 @@
+# Yerel denetim notları
+
+Bu belge, kodun gerçek makinede (Windows, Unreal Engine 5.9.0, MSVC 14.44, Windows SDK 10.0.26100.0) ilk kez
+derlenip çalıştırılması sırasında bulunan sorunları ve düzeltmelerini kaydeder. `Docs/Yerel-Rapor.md` dosyasını
+`Bootstrap.ps1` her çalıştırmada yeniden üretir ve yalnızca son çalıştırmayı gösterir; kalıcı kayıt buradadır.
+
+Tarih: 22–23 Aralık 2026.
+
+## Nasıl çalıştırıldı
+
+Bu oturum bilgisayarda Windows komutu çalıştıramıyor. Betikler, `Saved\` klasörüne konan tek seferlik başlatıcılar
+(`Tools/Derle.cmd`, `Tools/Paketle.cmd`, `Tools/Dene.cmd`, `Tools/DenePaket.cmd`) Dosya Gezgini'nde çift tıklanarak
+çalıştırıldı; günlükler `Saved\` altından okundu. Her başlatıcı tek bir betiği bir kez çalıştırır.
+
+## Derleme hattı
+
+| # | Belirti | Neden | Düzeltme |
+|---|---|---|---|
+| 1 | Bootstrap "Unreal Engine 5.9 kurulu değil" dedi. | Motor `C:\Users\<kullanıcı>\Epic Games\UE_5.9` altında; Launcher kaydında ve kayıt defterinde bulunamadı. | `Find-EgeEngineRoot` kullanıcı klasörüne ve sabit sürücülerin köklerine de bakıyor, sürümü `Build.version` ile doğruluyor. `EGE_ENGINE_ROOT` ile elle verilebilir. |
+| 2 | UnrealBuildTool: `Could not find NetFxSDK install dir; this will prevent SwarmInterface from installing` (RulesError). | Build Tools kurulumunda .NET Framework SDK yok. | Bkz. aşağıdaki "NETFXSDK" bölümü. |
+| 3 | `.NET Framework Developer Pack` kurulumu 7 saatten uzun süre bekledi. | winget kurulumu yönetici onayı istiyor; gözetimsiz çalışmada onay penceresi yanıtsız kalıyor. | Bootstrap bu paketi artık kurmuyor. |
+| 4 | İçerik adımı: `Cannot compile material ...: this editor has no renderer`. | UE 5.9, `-nullrhi` altında `MaterialEditingLibrary.recompile_material` çağrısını reddediyor. | `build_lens_material.py` ve `build_materials.py` render yoksa derlemeyi atlayıp grafiği kaydediyor; shader'lar ilk gerçek yüklemede derleniyor. |
+| 5 | `gh auth status`: "You are not logged into any GitHub hosts". | Bu Windows kullanıcısında GitHub CLI oturumu yok. | İnsan adımı. Paketleme bunu gerektirmez; yayın gerektirir. |
+
+### NETFXSDK
+
+Editör hedefi `SwarmInterface` modülünün kurallarını yükler ve bu kurallar .NET Framework SDK klasörünün yolunu ister.
+Launcher ile kurulan motorda modül derlenmiş geldiği için SDK'nın içeriği kullanılmaz; yalnızca yolun var olması gerekir.
+UnrealBuildTool yolu önce `UE_SDKS_ROOT` altındaki AutoSDK düzeninde, sonra kayıt defterinde arar
+(`MicrosoftPlatformSDK.TryGetNetFxSdkInstallDir`).
+
+`Enable-EgeNetFxSdkPlaceholder` (Common.ps1), SDK kayıtlı değilse `UE_SDKS_ROOT` değişkenini **yalnızca o süreç için**
+`Saved\EGE\AutoSdk` altındaki boş bir düzene yöneltir. Kayıt defterine ve sisteme dokunmaz. Gerçek SDK kurulursa
+(`winget install --id Microsoft.DotNet.Framework.DeveloperPack_4 -e`, yönetici onayı ister) yer tutucu devreye girmez.
+
+## Kod
+
+İlk gerçek derlemede UHT hatasız geçti. 36 `.cpp` dosyası tek çeviri birimi (`Module.EGEBodycam.cpp`) olarak derlendi.
+
+| # | Faz | Hata | Düzeltme |
+|---|---|---|---|
+| 6 | 2, 4, 5, 6 | C2374/C2086: `CmPerMeter` ve `SecondsPerMinute` sekiz dosyanın adsız ad alanında ayrı ayrı tanımlıydı; unity derlemede çakıştı. | `Core/EGEUnits.h` içine taşındı (`EGEUnits::`). |
+| 7 | 6, 7 | C2374/C2086: `PlaceholderColorParameter` iki dosyada tanımlıydı. | `EnemyBodyColorParameter` ve `HostageBodyColorParameter`. |
+| 8 | 6 | C2665: `UNavigationSystemV1::GetCurrent(const UWorld*)` yok; `ProjectPointToNavigation` da const değil. | `FNavigationSystem::GetCurrent<UNavigationSystemV1>` ve yerel `const_cast` (EGETacticalQuery.cpp). |
+| 9 | 6 | C4263/C4264: `AEGEEnemyController::MoveTo`, `AAIController::MoveTo` sanal işlevini gizliyordu. | `NavigateTo` olarak yeniden adlandırıldı. |
+
+Unity derleme için kural: birden çok `.cpp` dosyasının kullandığı sabit ya da yardımcı, adsız ad alanına değil ortak
+bir başlığa konur.
+
+## Doğrulananlar
+
+- `EGEBodycamEditor Win64 Development`: `Result: Succeeded`.
+- İçerik betikleri: 29 ses, `M_BodycamLens`, `M_Glass`, `L_Dev_Sandbox` (36 aktör), `L_Depot` (185 aktör).
+- Arayüzsüz çalışma (`-game -nullrhi`): `[Validation] Project configuration OK (0 problems)`; 20 girdi eylemi;
+  görev alt sistemi depo haritasında başladı.
+- `BuildCookRun` Win64 Shipping: cook `0 error(s), 0 warning(s)`; kurulum ve portable arşiv üretildi.
+
+## Buluttaki statik denetim
+
+`cxxcheck` (elle yazılmış sahte Unreal başlıklarıyla sözdizimi denetimi) gerçek derleyici varken yetkili değildir ve
+yeni motor çağrıları eklendikçe geride kalır. Yetkili olan `Build.bat` çıktısıdır.

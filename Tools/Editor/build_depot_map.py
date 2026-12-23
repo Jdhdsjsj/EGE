@@ -42,6 +42,10 @@ MOON_ROTATION = unreal.Rotator(0.0, -32.0, 60.0)     # (roll, pitch, yaw)
 FOG_DENSITY = 0.06
 
 EXISTING_LABELS = set()
+EXISTING_ACTORS = {}
+MOVED_LABELS = []
+# Plan ile harita arasinda bu kadar fark (cm ya da derece) esit sayilir.
+TRANSFORM_TOLERANCE = 0.5
 ADDED_LABELS = []
 
 
@@ -63,11 +67,35 @@ def set_property(target, name, value):
         return False
 
 
+def angle_delta(a, b):
+    """Iki aci arasindaki en kisa fark (derece)."""
+    return abs(((a - b + 180.0) % 360.0) - 180.0)
+
+
+def sync_transform(label, location, rotation):
+    """Var olan aktorun konumu ya da donusu plandan farkliysa plana getirir (plan degisince harita da degissin)."""
+    actor = EXISTING_ACTORS.get(label)
+    if actor is None:
+        return
+    current_location = actor.get_actor_location()
+    current_rotation = actor.get_actor_rotation()
+    moved = (abs(current_location.x - location.x) > TRANSFORM_TOLERANCE
+             or abs(current_location.y - location.y) > TRANSFORM_TOLERANCE
+             or abs(current_location.z - location.z) > TRANSFORM_TOLERANCE
+             or angle_delta(current_rotation.roll, rotation.roll) > TRANSFORM_TOLERANCE
+             or angle_delta(current_rotation.pitch, rotation.pitch) > TRANSFORM_TOLERANCE
+             or angle_delta(current_rotation.yaw, rotation.yaw) > TRANSFORM_TOLERANCE)
+    if moved:
+        actor.set_actor_location_and_rotation(location, rotation, False, True)
+        MOVED_LABELS.append(label)
+
+
 def spawn(actor_subsystem, actor_class, label, location, rotation=None):
-    """Etiket haritada yoksa aktoru olusturur ve dondurur; varsa None dondurur."""
-    if label in EXISTING_LABELS:
-        return None
+    """Etiket haritada yoksa aktoru olusturur ve dondurur; varsa konumunu plana esitler ve None dondurur."""
     rotation = rotation if rotation is not None else unreal.Rotator(0.0, 0.0, 0.0)
+    if label in EXISTING_LABELS:
+        sync_transform(label, location, rotation)
+        return None
     actor = actor_subsystem.spawn_actor_from_class(actor_class, location, rotation)
     if actor is None:
         raise RuntimeError("aktor olusturulamadi: " + label)
@@ -175,13 +203,16 @@ def build_map():
     classes = load_classes()
 
     EXISTING_LABELS.clear()
+    EXISTING_ACTORS.clear()
     del ADDED_LABELS[:]
+    del MOVED_LABELS[:]
 
     if unreal.EditorAssetLibrary.does_asset_exist(MAP_PATH):
         if not level_subsystem.load_level(MAP_PATH):
             raise RuntimeError("harita acilamadi: " + MAP_PATH)
         for actor in actor_subsystem.get_all_level_actors():
             EXISTING_LABELS.add(actor.get_actor_label())
+            EXISTING_ACTORS[actor.get_actor_label()] = actor
         log("harita var, eksik aktorler eklenecek (%d aktor bulundu)" % len(EXISTING_LABELS))
     elif not level_subsystem.new_level(MAP_PATH):
         raise RuntimeError("harita olusturulamadi: " + MAP_PATH)
@@ -191,9 +222,11 @@ def build_map():
         spawn_item(actor_subsystem, classes, item)
     build_atmosphere(actor_subsystem)
 
-    if not ADDED_LABELS:
-        log("harita guncel, eklenecek aktor yok: " + MAP_PATH)
+    if not ADDED_LABELS and not MOVED_LABELS:
+        log("harita guncel, eklenecek ya da tasinacak aktor yok: " + MAP_PATH)
         return
+    if MOVED_LABELS:
+        log("plana esitlenen aktorler: %s" % ", ".join(MOVED_LABELS))
 
     if not level_subsystem.save_current_level():
         raise RuntimeError("harita kaydedilemedi: " + MAP_PATH)

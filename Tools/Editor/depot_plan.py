@@ -318,7 +318,8 @@ def build_actors(p):
         ("Enemy_Depot_A", -2100.0, 1600.0, 0.0, -90.0),
         ("Enemy_Depot_B", -500.0, 2100.0, 0.0, -90.0),
         ("Enemy_Depot_Office", 150.0, 2700.0, 0.0, 180.0),
-        ("Enemy_Yard", 1100.0, -900.0, 0.0, -135.0),
+        # Avlu nobetcisi kapiya sirtini donuk durur: oyuncu isikli giris noktasinda gorus konisinin disinda baslar.
+        ("Enemy_Yard", 1100.0, -900.0, 0.0, 45.0),
         ("Enemy_Admin_G_Room", 2000.0, -2700.0, 0.0, 90.0),
         ("Enemy_Admin_G_Corridor", 2650.0, -2160.0, 0.0, 180.0),
         ("Enemy_Admin_U_Guard", 2600.0, -2650.0, STOREY, 180.0),
