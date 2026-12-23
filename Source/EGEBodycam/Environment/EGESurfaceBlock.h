@@ -38,8 +38,18 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
 	TEnumAsByte<EPhysicalSurface> Surface = EGESurface::Concrete;
 
+	/** Yüzey türünün rengini bu blok için değiştirir (ör. farklı renkte konteynerler). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block")
+	bool bOverrideTint = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Block", meta = (EditCondition = "bOverrideTint"))
+	FLinearColor TintOverride = FLinearColor::Gray;
+
 protected:
 	virtual void BeginPlay() override;
+
+	/** Yüzey türünün görünüşünü (renk, pürüzlülük, desen) bloğa uygular. */
+	void ApplySurfaceLook();
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Block")
 	TObjectPtr<UStaticMeshComponent> Block;

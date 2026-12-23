@@ -10,5 +10,15 @@
 		"addedInPhase": 1,
 		"usedFor": "Depo zemin ve duvar yuzeyleri"
 	},
-	"packs": []
+	"packs": [
+		{
+			"name": "Unreal Engine Mannequins (Manny / Quinn, tufek ve silahsiz animasyonlar)",
+			"source": "Kurulu motor: Templates/TemplateResources/High/Characters/Content/Mannequins (Tools/Bootstrap.ps1 kopyalar)",
+			"license": "Unreal Engine EULA (motor icerigi; yalnizca pisirilmis oyunla dagitilir, depoya konmaz)",
+			"path": "Content/Characters/Mannequins",
+			"qualityTier": "High",
+			"addedInPhase": 8,
+			"usedFor": "Dusman ve rehine govdeleri, yuruyus / kosu / olum animasyonlari"
+		}
+	]
 }

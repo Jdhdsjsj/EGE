@@ -5,10 +5,12 @@
 #include "CoreMinimal.h"
 #include "Ballistics/EGEBulletTarget.h"
 #include "GameFramework/Character.h"
+#include "Health/EGEHealthTypes.h"
 #include "Interaction/EGEInteractable.h"
 #include "EGEHostage.generated.h"
 
 class UEGEHealthComponent;
+class UEGEMannequinComponent;
 class UStaticMeshComponent;
 
 /**
@@ -51,6 +53,12 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hostage")
 	TObjectPtr<UStaticMeshComponent> BodyMesh;
+
+	/** Silahsız insan figürü; manken paketi yoksa silindir görünmeyi sürdürür. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Hostage")
+	TObjectPtr<UEGEMannequinComponent> Mannequin;
+
+	void HandleVitalStateChanged(EEGEVitalState OldState, EEGEVitalState NewState);
 
 private:
 	bool bSecured = false;

@@ -4,6 +4,8 @@
 
 #include "AI/EGEEnemyController.h"
 #include "AI/EGEEnemyWeaponComponent.h"
+#include "Character/EGECharacterVisualSettings.h"
+#include "Character/EGEMannequinComponent.h"
 #include "Core/EGECollision.h"
 #include "Core/EGEEngineAssets.h"
 #include "Health/EGEHealthComponent.h"
@@ -50,6 +52,10 @@ AEGEEnemyCharacter::AEGEEnemyCharacter(const FObjectInitializer& ObjectInitializ
 	WeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	WeaponMesh->SetStaticMesh(CubeFinder.Object);
 
+	Mannequin = CreateDefaultSubobject<UEGEMannequinComponent>(TEXT("Mannequin"));
+	Mannequin->SetupAttachment(GetCapsuleComponent());
+	Mannequin->SetRelativeLocation(FVector(0.0, 0.0, -GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight()));
+
 	ApplyPlaceholderSize();
 }
 
@@ -72,6 +78,17 @@ void AEGEEnemyCharacter::BeginPlay()
 	Super::BeginPlay();
 
 	BodyMesh->SetVectorParameterValueOnMaterials(EnemyBodyColorParameter, FVector(BodyColor.R, BodyColor.G, BodyColor.B));
+
+	if (Mannequin->IsReady())
+	{
+		// İnsan figürü yüklendi: silindir gizlenir, silah kutusu ele bağlanır.
+		const UEGECharacterVisualSettings* Visuals = GetDefault<UEGECharacterVisualSettings>();
+		BodyMesh->SetVisibility(false);
+		WeaponMesh->AttachToComponent(Mannequin, FAttachmentTransformRules::SnapToTargetNotIncludingScale, Visuals->WeaponBone);
+		WeaponMesh->SetRelativeLocationAndRotation(Visuals->WeaponHandOffset, Visuals->WeaponHandRotation);
+		WeaponMesh->SetRelativeScale3D(Visuals->HeldWeaponSize / EGEEngineAssets::BasicShapeSize);
+		WeaponMesh->SetVectorParameterValueOnMaterials(EnemyBodyColorParameter, FVector(WeaponColor.R, WeaponColor.G, WeaponColor.B));
+	}
 	Health->OnVitalStateChanged.AddUObject(this, &AEGEEnemyCharacter::HandleVitalStateChanged);
 }
 
@@ -124,7 +141,14 @@ void AEGEEnemyCharacter::HandleVitalStateChanged(const EEGEVitalState OldState, 
 	// Yere yığılır: gövde yatar, silah düşer, artık kimsenin yolunu kesmez. Mermiler gövdeye çarpmayı sürdürür.
 	EnemyWeapon->StopFiring();
 	SetWeaponVisible(false);
-	BodyMesh->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -CollapsedDrop), FRotator(CollapsedPitch, 0.0, 0.0));
+	if (Mannequin->IsReady())
+	{
+		Mannequin->PlayDeath();
+	}
+	else
+	{
+		BodyMesh->SetRelativeLocationAndRotation(FVector(0.0, 0.0, -CollapsedDrop), FRotator(CollapsedPitch, 0.0, 0.0));
+	}
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(EGECollision::Interaction, ECR_Ignore);
 

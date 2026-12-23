@@ -305,6 +305,27 @@ else {
 
 $CanBuild = ($null -ne $EngineRoot) -and $HasToolchain -and $HasSdk -and $HasNetFx
 
+# --- Manken paketi ---
+# Düşmanların ve rehinenin insan gövdesi ve animasyonları motorun şablon içeriğinden gelir. Depoya konmaz
+# (.gitignore: Content altında yalnızca Content\EGE izlenir); her makinede kurulu motordan kopyalanır.
+# Yoksa karakterler yer tutucu şekilleriyle çalışır.
+$MannequinTarget = Join-Path $script:EgeRepoRoot 'Content\Characters\Mannequins'
+if (Test-Path -LiteralPath (Join-Path $MannequinTarget 'Meshes\SKM_Manny_Simple.uasset') -PathType Leaf) {
+    Add-Result 'Manken paketi' 'OK'
+}
+else {
+    $MannequinSource = $null
+    if ($EngineRoot) { $MannequinSource = Join-Path $EngineRoot 'Templates\TemplateResources\High\Characters\Content\Mannequins' }
+    if ($MannequinSource -and (Test-Path -LiteralPath $MannequinSource -PathType Container)) {
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $MannequinTarget) | Out-Null
+        Copy-Item -LiteralPath $MannequinSource -Destination $MannequinTarget -Recurse -Force
+        Add-Result 'Manken paketi' 'KURULDU' 'Motorun şablon içeriğinden Content\Characters\Mannequins altına kopyalandı (depoya girmez).'
+    }
+    else {
+        Add-Result 'Manken paketi' 'ATLANDI' 'Motorda bulunamadı; karakterler yer tutucu şekillerle görünür.'
+    }
+}
+
 # =============================================================================
 Write-Step '2. Derleme (Development Editor, Win64)'
 

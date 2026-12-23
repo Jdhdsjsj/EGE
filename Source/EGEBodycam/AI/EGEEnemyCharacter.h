@@ -13,6 +13,7 @@ class AEGEEnemyController;
 class UEGECharacterMovementComponent;
 class UEGEEnemyWeaponComponent;
 class UEGEHealthComponent;
+class UEGEMannequinComponent;
 class UStaticMeshComponent;
 
 /**
@@ -23,7 +24,8 @@ class UStaticMeshComponent;
  *
  * Teslim olan düşman etkileşim tuşuyla kelepçelenir.
  *
- * Gövde yer tutucudur: mesh atanmadıkça motorun silindiri (gövde) ve küpü (silah) kullanılır.
+ * Gövde: motorun manken paketi kuruluysa (bkz. UEGECharacterVisualSettings) animasyonlu insan figürü; değilse
+ * yer tutucu olarak motorun silindiri kullanılır. Silah her iki durumda da yer tutucu bir kutudur.
  */
 UCLASS()
 class EGEBODYCAM_API AEGEEnemyCharacter : public ACharacter, public IEGEBulletTarget, public IEGEInteractable
@@ -66,6 +68,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy|Placeholder")
 	FLinearColor BodyColor = FLinearColor(0.35f, 0.07f, 0.05f);
 
+	/** Elde tutulan yer tutucu silahın rengi. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy|Placeholder")
+	FLinearColor WeaponColor = FLinearColor(0.02f, 0.02f, 0.02f);
+
 	/** Yere yığılan gövdenin yattığı açı (derece) ve zemine inme miktarı (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Enemy|Placeholder")
 	float CollapsedPitch = 90.0f;
@@ -91,4 +97,7 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
 	TObjectPtr<UStaticMeshComponent> WeaponMesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Enemy")
+	TObjectPtr<UEGEMannequinComponent> Mannequin;
 };

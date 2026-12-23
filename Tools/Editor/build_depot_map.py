@@ -91,11 +91,14 @@ def sync_transform(label, location, rotation):
 
 
 def spawn(actor_subsystem, actor_class, label, location, rotation=None):
-    """Etiket haritada yoksa aktoru olusturur ve dondurur; varsa konumunu plana esitler ve None dondurur."""
+    """Etiket haritada yoksa aktoru olusturur; varsa konumunu plana esitler. Her iki durumda aktoru dondurur.
+
+    Cagiran, ozellikleri her seferinde yeniden uygular: plan ya da uretici degisince var olan harita da guncellenir.
+    """
     rotation = rotation if rotation is not None else unreal.Rotator(0.0, 0.0, 0.0)
     if label in EXISTING_LABELS:
         sync_transform(label, location, rotation)
-        return None
+        return EXISTING_ACTORS.get(label)
     actor = actor_subsystem.spawn_actor_from_class(actor_class, location, rotation)
     if actor is None:
         raise RuntimeError("aktor olusturulamadi: " + label)
@@ -149,6 +152,9 @@ def spawn_item(actor_subsystem, classes, item):
             surface = enum_member("PhysicalSurface", "SURFACE_TYPE%d" % item["surface"])
             if surface is not None:
                 set_property(actor, "surface", surface)
+            if "tint" in item:
+                set_property(actor, "override_tint", True)
+                set_property(actor, "tint_override", unreal.LinearColor(item["tint"][0], item["tint"][1], item["tint"][2], 1.0))
     elif kind == "door":
         set_property(actor, "door_width", item["width"])
         set_property(actor, "door_height", DOOR_PANEL_HEIGHT)
@@ -158,6 +164,8 @@ def spawn_item(actor_subsystem, classes, item):
         set_property(actor, "intensity", item["intensity"])
         set_property(actor, "attenuation_radius", item["radius"])
         set_property(actor, "cast_shadows", item["shadows"])
+        if "color" in item:
+            set_property(actor, "light_color", unreal.LinearColor(item["color"][0], item["color"][1], item["color"][2], 1.0))
     elif kind == "breaker":
         set_property(actor, "circuit", item["circuit"])
     elif kind == "zone":
@@ -222,9 +230,6 @@ def build_map():
         spawn_item(actor_subsystem, classes, item)
     build_atmosphere(actor_subsystem)
 
-    if not ADDED_LABELS and not MOVED_LABELS:
-        log("harita guncel, eklenecek ya da tasinacak aktor yok: " + MAP_PATH)
-        return
     if MOVED_LABELS:
         log("plana esitlenen aktorler: %s" % ", ".join(MOVED_LABELS))
 

@@ -49,6 +49,17 @@ GATE_WIDTH = 600.0
 FENCE_HEIGHT = 250.0
 
 
+# Devre basina isik rengi (dogrusal RGB): avluda sodyum buharli lamba, depoda soguk beyaz, idari binada floresan.
+LIGHT_COLORS = {
+    "Yard": (1.0, 0.58, 0.26),
+    "Depot": (0.78, 0.88, 1.0),
+    "Admin": (0.84, 1.0, 0.88),
+}
+LIGHT_COLOR_DEFAULT = (1.0, 0.93, 0.8)
+
+# Konteyner boyalari (dogrusal RGB): pas kirmizisi, lacivert, koyu yesil, sari-turuncu.
+CONTAINER_TINTS = [(0.30, 0.07, 0.04), (0.04, 0.10, 0.22), (0.05, 0.16, 0.09), (0.42, 0.24, 0.04)]
+
 class Plan(object):
     def __init__(self):
         self.items = []
@@ -133,7 +144,7 @@ class Plan(object):
 
     def light(self, label, x, y, z_ceiling, circuit, shadows=True, intensity=700.0, radius=1100.0):
         self.add("light", label, (x, y, z_ceiling - 6.0), circuit=circuit, shadows=shadows,
-                 intensity=intensity, radius=radius)
+                 intensity=intensity, radius=radius, color=LIGHT_COLORS.get(circuit, LIGHT_COLOR_DEFAULT))
 
     def character(self, kind, label, x, y, floor_z, yaw=0.0):
         self.add(kind, label, (x, y, floor_z + CHARACTER_HALF_HEIGHT), rotation=(0.0, 0.0, yaw))
@@ -169,6 +180,7 @@ def build_courtyard(p):
         long_y = 250.0 if yaw == 0.0 else 600.0
         p.block("Container_%d" % index, x - long_x / 2.0, x + long_x / 2.0, y - long_y / 2.0, y + long_y / 2.0,
                 0.0, 260.0, METAL_THIN)
+        p.items[-1]["tint"] = CONTAINER_TINTS[index % len(CONTAINER_TINTS)]
 
     # Beton bariyerler.
     for index, (x, y) in enumerate([(-900.0, -3200.0), (300.0, -2900.0), (-1900.0, -1700.0)]):

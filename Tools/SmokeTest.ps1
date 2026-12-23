@@ -20,6 +20,9 @@ param(
     [ValidateSet('Editor', 'Packaged')]
     [string]$Target = 'Editor',
     [int]$Seconds = 120,
+    # Oyuncuyu bu karakterin karşısına taşır ve yakın görüntü (smoke_look.png) alır.
+    [ValidateSet('', 'Enemy', 'Hostage')]
+    [string]$Look = '',
     [int]$Width = 1280,
     [int]$Height = 720,
     # Oyunun kendiliğinden kapanması için tanınan ek süre (ilk açılışta shader derlemesi uzun sürebilir)
@@ -38,6 +41,7 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 Get-ChildItem -LiteralPath $OutDir -Filter 'smoke_*.png' -ErrorAction SilentlyContinue | Remove-Item -Force
 
 $Common = "-windowed -ResX=$Width -ResY=$Height -unattended -nosplash -EGESmoke=$Seconds -EGESmokeDir=`"$OutDir`""
+if ($Look) { $Common = "$Common -EGESmokeLook=$Look" }
 if ($Target -eq 'Editor') {
     $EngineRoot = Find-EgeEngineRoot -Version (Get-EgeEngineAssociation)
     if (-not $EngineRoot) { throw 'Unreal Engine bulunamadı.' }
